@@ -69,14 +69,14 @@ export default function Events() {
 
         {/* Filter Tabs */}
         <ScrollReveal delay={100}>
-          <div className="flex flex-wrap justify-center gap-2 mb-12" role="tablist" aria-label="Filtrar por tipo de evento">
+          <div className="flex gap-2 mb-12 overflow-x-auto pb-2 scrollbar-hide" role="tablist" aria-label="Filtrar por tipo de evento">
             {eventTypes.map((type) => (
               <button
                 key={type.value}
                 onClick={() => setFilter(type.value)}
                 role="tab"
                 aria-selected={filter === type.value}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 whitespace-nowrap flex-shrink-0 ${
                   filter === type.value
                     ? 'bg-gold-gradient text-stage-950 shadow-gold-glow'
                     : 'bg-stage-900/50 text-stage-400 border border-stage-700/50 hover:border-gold-500/30 hover:text-stage-50'
@@ -90,7 +90,7 @@ export default function Events() {
 
         {/* Featured Events Carousel (Mobile) / Grid (Desktop) */}
         <ScrollReveal delay={200}>
-          <div className="grid lg:grid-cols-3 gap-6 mb-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-12 lg:mb-16">
             {upcomingEvents.map((event, index) => (
               <FeaturedEventCard key={event.id} event={event} index={index} />
             ))}
@@ -162,13 +162,13 @@ export default function Events() {
 function FeaturedEventCard({ event, index }: { event: typeof events[0]; index: number }) {
   return (
     <article className="card-stage relative overflow-hidden group h-full flex flex-col" style={{ animationDelay: `${index * 100}ms` }}>
-      <div className="absolute top-4 left-4 right-4 flex justify-between">
-        <span className="px-3 py-1 rounded-full bg-gold-500/20 text-gold-500 text-xs font-medium border border-gold-500/30">
+      <div className="absolute top-3 left-3 right-3 flex justify-between">
+        <span className="px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-500 text-xs font-medium border border-gold-500/30">
           {event.type}
         </span>
         {event.featured && (
-          <span className="px-3 py-1 rounded-full bg-gold-500 text-stage-950 text-xs font-bold flex items-center gap-1">
-            <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+          <span className="px-2.5 py-1 rounded-full bg-gold-500 text-stage-950 text-xs font-bold flex items-center gap-1">
+            <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
             </svg>
             Destaque
@@ -176,50 +176,50 @@ function FeaturedEventCard({ event, index }: { event: typeof events[0]; index: n
         )}
       </div>
 
-      <div className="relative h-32 bg-gradient-to-br from-gold-500/10 via-stage-800 to-crimson-500/10 flex items-center justify-center">
-        <div className="text-center p-4">
-          <span className="font-display text-4xl font-bold text-gold-500">{event.date}</span>
-          <span className="block text-xs font-medium text-gold-500 tracking-widest uppercase">{event.month}</span>
-          <span className="block text-xs text-stage-500">{event.year}</span>
+      <div className="relative h-24 lg:h-32 bg-gradient-to-br from-gold-500/10 via-stage-800 to-crimson-500/10 flex items-center justify-center">
+        <div className="text-center p-3">
+          <span className="font-display text-3xl lg:text-4xl font-bold text-gold-500">{event.date}</span>
+          <span className="block text-[10px] lg:text-xs font-medium text-gold-500 tracking-widest uppercase">{event.month}</span>
+          <span className="block text-[10px] lg:text-xs text-stage-500">{event.year}</span>
         </div>
       </div>
 
-      <div className="flex-1 p-6 flex flex-col">
-        <h3 className="font-display text-xl font-bold text-stage-50 mb-2 line-clamp-1">{event.title}</h3>
+      <div className="flex-1 p-4 lg:p-6 flex flex-col">
+        <h3 className="font-display text-lg lg:text-xl font-bold text-stage-50 mb-2 line-clamp-1">{event.title}</h3>
 
-        <div className="space-y-2 mb-4 text-sm">
-          <div className="flex items-center gap-2 text-stage-400">
-            <svg className="w-4 h-4 text-gold-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <div className="space-y-1.5 mb-3 text-xs lg:text-sm">
+          <div className="flex items-center gap-1.5 text-stage-400">
+            <svg className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-gold-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            <span>{event.venue}</span>
+            <span className="truncate">{event.venue}</span>
           </div>
-          <div className="flex items-center gap-2 text-stage-400">
-            <svg className="w-4 h-4 text-gold-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <div className="flex items-center gap-1.5 text-stage-400">
+            <svg className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-gold-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span>{event.time}</span>
           </div>
-          <div className="flex items-center gap-2 text-stage-400">
-            <svg className="w-4 h-4 text-gold-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <div className="flex items-center gap-1.5 text-stage-400">
+            <svg className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-gold-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19l-7-7 7-7m8 14l-7-7 7-7" />
             </svg>
-            <span>{event.location}</span>
+            <span className="truncate">{event.location}</span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 mb-4">
-          <span className={`px-2 py-1 rounded text-xs font-medium ${event.statusColor}`}>
+        <div className="flex items-center gap-1.5 mb-3">
+          <span className={`px-2 py-1 rounded text-[10px] lg:text-xs font-medium ${event.statusColor}`}>
             {event.status}
           </span>
-          <span className="px-2 py-1 rounded text-xs font-medium bg-stage-900/50 border border-stage-700/50 text-stage-500">
+          <span className="px-2 py-1 rounded text-[10px] lg:text-xs font-medium bg-stage-900/50 border border-stage-700/50 text-stage-500 truncate">
             {event.genre}
           </span>
         </div>
 
         <button
-          className="btn-primary w-full mt-auto"
+          className="btn-primary w-full mt-auto py-2.5 lg:py-3 text-sm lg:text-base"
           disabled={event.status === 'Esgotado' || event.status === 'Evento Privado'}
         >
           {event.status === 'Esgotado' ? 'Esgotado' : event.status === 'Evento Privado' ? 'Evento Privado' : 'Ver Ingressos'}
@@ -232,75 +232,75 @@ function FeaturedEventCard({ event, index }: { event: typeof events[0]; index: n
 function EventCard({ event }: { event: typeof events[0] }) {
   return (
     <article className="card-stage group hover:border-gold-500/30 transition-all duration-300" role="listitem">
-      <div className="flex flex-col sm:flex-row gap-6 p-6">
+      <div className="flex flex-col sm:flex-row gap-4 p-4 lg:p-6">
         {/* Date Badge */}
-        <div className="flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-gradient-to-br from-gold-500/10 to-crimson-500/10 border border-gold-500/20 flex flex-col items-center justify-center relative">
-          <span className="font-display text-2xl sm:text-3xl font-bold text-gold-500">{event.date}</span>
-          <span className="text-xs font-medium text-gold-500 tracking-widest uppercase">{event.month}</span>
-          <span className="text-xs text-stage-500">{event.year}</span>
-          <span className="absolute -top-2 -right-2 text-xs font-medium text-stage-500 bg-stage-900 px-1.5 py-0.5 rounded">{event.day}</span>
+        <div className="flex-shrink-0 w-18 h-18 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-xl bg-gradient-to-br from-gold-500/10 to-crimson-500/10 border border-gold-500/20 flex flex-col items-center justify-center relative">
+          <span className="font-display text-xl sm:text-2xl lg:text-3xl font-bold text-gold-500">{event.date}</span>
+          <span className="text-[10px] sm:text-xs font-medium text-gold-500 tracking-widest uppercase">{event.month}</span>
+          <span className="text-[10px] sm:text-xs text-stage-500">{event.year}</span>
+          <span className="absolute -top-1.5 -right-1.5 text-[9px] sm:text-xs font-medium text-stage-500 bg-stage-900 px-1.5 py-0.5 rounded">{event.day}</span>
         </div>
 
         {/* Event Info */}
         <div className="flex-1 flex flex-col justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="px-3 py-1 rounded-full bg-gold-500/20 text-gold-500 text-xs font-medium border border-gold-500/30">
+            <div className="flex flex-wrap items-center gap-1.5 mb-2">
+              <span className="px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-500 text-xs font-medium border border-gold-500/30 whitespace-nowrap">
                 {event.type}
               </span>
-              <span className="px-3 py-1 rounded-full bg-stage-900/50 border border-stage-700/50 text-stage-500 text-xs font-medium">
+              <span className="px-2.5 py-1 rounded-full bg-stage-900/50 border border-stage-700/50 text-stage-500 text-xs font-medium whitespace-nowrap truncate max-w-[150px]">
                 {event.genre}
               </span>
               {event.featured && (
-                <span className="px-3 py-1 rounded-full bg-gold-500 text-stage-950 text-xs font-bold flex items-center gap-1">
-                  <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                <span className="px-2.5 py-1 rounded-full bg-gold-500 text-stage-950 text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                  <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                   </svg>
                   Destaque
                 </span>
               )}
             </div>
-            <h3 className="font-display text-xl sm:text-2xl font-bold text-stage-50 mb-3">{event.title}</h3>
+            <h3 className="font-display text-lg sm:text-xl lg:text-2xl font-bold text-stage-50 mb-2">{event.title}</h3>
 
-            <div className="grid sm:grid-cols-3 gap-3 text-sm">
-              <div className="flex items-center gap-2 text-stage-400">
-                <svg className="w-4 h-4 text-gold-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs sm:text-sm">
+              <div className="flex items-center gap-1.5 text-stage-400">
+                <svg className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-gold-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
                 <div>
-                  <span className="text-xs text-stage-600 block">Local</span>
-                  <span className="font-medium">{event.venue}</span>
+                  <span className="text-[10px] text-stage-600 block">Local</span>
+                  <span className="font-medium truncate">{event.venue}</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2 text-stage-400">
-                <svg className="w-4 h-4 text-gold-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <div className="flex items-center gap-1.5 text-stage-400">
+                <svg className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-gold-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <div>
-                  <span className="text-xs text-stage-600 block">Horário</span>
+                  <span className="text-[10px] text-stage-600 block">Horário</span>
                   <span className="font-medium">{event.time}</span>
                 </div>
               </div>
-              <div className="flex items-center gap-2 text-stage-400">
-                <svg className="w-4 h-4 text-gold-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <div className="flex items-center gap-1.5 text-stage-400">
+                <svg className="w-3.5 h-3.5 lg:w-4 lg:h-4 text-gold-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19l-7-7 7-7m8 14l-7-7 7-7" />
                 </svg>
                 <div>
-                  <span className="text-xs text-stage-600 block">Cidade</span>
-                  <span className="font-medium">{event.location}</span>
+                  <span className="text-[10px] text-stage-600 block">Cidade</span>
+                  <span className="font-medium truncate">{event.location}</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Action */}
-          <div className="flex items-center gap-4 pt-4 border-t border-stage-700/30">
-            <span className={`px-4 py-2 rounded-full text-sm font-medium ${event.statusColor}`}>
+          <div className="flex items-center gap-3 pt-3 border-t border-stage-700/30">
+            <span className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium ${event.statusColor} whitespace-nowrap`}>
               {event.status}
             </span>
             <button
-              className="btn-primary flex-1 sm:flex-none"
+              className="btn-primary w-full sm:flex-none py-2.5 text-sm"
               disabled={event.status === 'Esgotado' || event.status === 'Evento Privado'}
             >
               {event.status === 'Esgotado' ? 'Esgotado' : event.status === 'Evento Privado' ? 'Evento Privado' : 'Ver Ingressos'}

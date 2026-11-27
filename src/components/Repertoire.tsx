@@ -96,7 +96,7 @@ export default function Repertoire() {
 
         {/* Genre Tabs */}
         <ScrollReveal delay={100}>
-          <div className="flex flex-wrap justify-center gap-3 mb-12" role="tablist" aria-label="Estilos musicais">
+          <div className="flex flex-wrap justify-center gap-2 mb-10" role="tablist" aria-label="Estilos musicais">
             {genres.map((genre) => (
               <button
                 key={genre}
@@ -105,13 +105,13 @@ export default function Repertoire() {
                 aria-selected={activeGenre === genre}
                 aria-controls={`panel-${genre}`}
                 id={`tab-${genre}`}
-                className={`relative px-6 py-3 rounded-full font-semibold text-sm transition-all duration-300 ${
+                className={`relative px-4 py-2.5 rounded-full font-semibold text-sm transition-all duration-300 whitespace-nowrap ${
                   activeGenre === genre
                     ? 'bg-gold-gradient text-stage-950 shadow-gold-glow'
                     : 'bg-stage-900/50 text-stage-400 border border-stage-700/50 hover:border-gold-500/30 hover:text-stage-50'
                 }`}
               >
-                <span className="flex items-center gap-2">
+                <span className="flex items-center gap-1.5">
                   <span aria-hidden="true">{repertoireData[genre].icon}</span>
                   {repertoireData[genre].label}
                 </span>
@@ -162,22 +162,22 @@ export default function Repertoire() {
             aria-labelledby={`tab-${activeGenre}`}
             className={`card-stage ${currentGenre.bgColor} overflow-hidden`}
           >
-            <div className="p-6 border-b border-stage-700/50">
+            <div className="p-4 lg:p-6 border-b border-stage-700/50">
               <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl bg-gradient-to-br ${currentGenre.color}`} aria-hidden="true">
+                <div className={`w-9 h-9 lg:w-10 lg:h-10 rounded-xl flex items-center justify-center text-lg lg:text-xl bg-gradient-to-br ${currentGenre.color}`} aria-hidden="true">
                   {currentGenre.icon}
                 </div>
                 <div>
-                  <h3 className="font-display text-xl font-bold text-stage-50">{currentGenre.label}</h3>
-                  <p className="text-sm text-stage-500">{filteredSongs.length} músicas disponíveis</p>
+                  <h3 className="font-display text-lg lg:text-xl font-bold text-stage-50">{currentGenre.label}</h3>
+                  <p className="text-xs lg:text-sm text-stage-500">{filteredSongs.length} músicas disponíveis</p>
                 </div>
               </div>
             </div>
 
             <div className="divide-y divide-stage-700/30 max-h-[500px] overflow-y-auto">
               {filteredSongs.length === 0 ? (
-                <div className="p-12 text-center">
-                  <svg className="w-12 h-12 mx-auto text-stage-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <div className="p-8 lg:p-12 text-center">
+                  <svg className="w-10 h-10 lg:w-12 lg:h-12 mx-auto text-stage-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <p className="text-stage-500">Nenhuma música encontrada</p>
@@ -188,28 +188,28 @@ export default function Repertoire() {
                   {filteredSongs.map((song, index) => (
                     <div
                       key={`${activeGenre}-${index}`}
-                      className="flex items-center justify-between px-6 py-4 hover:bg-gold-500/5 transition-colors duration-300 group"
+                      className="flex items-center justify-between px-4 lg:px-6 py-3 lg:py-4 hover:bg-gold-500/5 transition-colors duration-300 group"
                     >
-                      <div className="flex items-center gap-4 min-w-0">
-                        <span className="flex-shrink-0 w-8 h-8 rounded-full bg-stage-900/50 border border-stage-700 flex items-center justify-center text-xs font-bold text-gold-500">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="flex-shrink-0 w-7 h-7 lg:w-8 lg:h-8 rounded-full bg-stage-900/50 border border-stage-700 flex items-center justify-center text-xs font-bold text-gold-500">
                           {index + 1}
                         </span>
-                        <span className="text-stage-300 truncate">{song}</span>
+                        <span className="text-sm lg:text-base text-stage-300 truncate">{song}</span>
                       </div>
-                      <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <button
-                          className="p-2 rounded-lg bg-stage-900/50 text-stage-500 hover:text-gold-500 hover:bg-gold-500/10 transition-colors"
+                          className="p-1.5 lg:p-2 rounded-lg bg-stage-900/50 text-stage-500 hover:text-gold-500 hover:bg-gold-500/10 transition-colors"
                           aria-label={`Adicionar ${song} aos favoritos`}
                         >
-                          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <svg className="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                           </svg>
                         </button>
                         <button
-                          className="p-2 rounded-lg bg-stage-900/50 text-stage-500 hover:text-green-500 hover:bg-green-500/10 transition-colors"
+                          className="p-1.5 lg:p-2 rounded-lg bg-stage-900/50 text-stage-500 hover:text-green-500 hover:bg-green-500/10 transition-colors"
                           aria-label={`Tocar ${song}`}
                         >
-                          <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <svg className="w-4 h-4 lg:w-5 lg:h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M8 5v14l11-7z" />
                           </svg>
                         </button>
@@ -221,8 +221,8 @@ export default function Repertoire() {
             </div>
 
             {searchTerm && filteredSongs.length < currentGenre.songs.length && (
-              <div className="p-4 text-center border-t border-stage-700/30">
-                <p className="text-sm text-stage-500">
+              <div className="p-3 lg:p-4 text-center border-t border-stage-700/30">
+                <p className="text-xs lg:text-sm text-stage-500">
                   Mostrando {filteredSongs.length} de {currentGenre.songs.length} músicas
                 </p>
               </div>

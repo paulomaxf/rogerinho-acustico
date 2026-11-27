@@ -266,26 +266,26 @@ export default function AdminPanel() {
         )}
 
         {/* Form Section */}
-        <div className="p-6 border-b border-stage-700/30">
-          <h3 className="font-semibold text-stage-50 mb-4 flex items-center gap-2">
+        <div className="p-4 lg:p-6 border-b border-stage-700/30">
+          <h3 className="font-semibold text-stage-50 mb-3 lg:mb-4 flex items-center gap-2">
             {editingEvent ? (
               <>
-                <svg className="w-5 h-5 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg className="w-4 h-4 lg:w-5 lg:h-5 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
                 Editar Evento
               </>
             ) : (
               <>
-                <svg className="w-5 h-5 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg className="w-4 h-4 lg:w-5 lg:h-5 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                 </svg>
                 Novo Evento
               </>
             )}
           </h3>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid sm:grid-cols-2 gap-4">
+          <form onSubmit={handleSubmit} className="space-y-3 lg:space-y-4">
+            <div className="grid sm:grid-cols-2 gap-3 lg:gap-4">
               <div>
                 <label htmlFor="date" className="label-field">
                   Data <span className="text-gold-500">*</span>
@@ -314,7 +314,7 @@ export default function AdminPanel() {
                 />
               </div>
             </div>
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid sm:grid-cols-2 gap-3 lg:gap-4">
               <div>
                 <label htmlFor="venue" className="label-field">
                   Local / Casa de Shows <span className="text-gold-500">*</span>
@@ -352,15 +352,15 @@ export default function AdminPanel() {
                 id="notes"
                 value={formData.notes}
                 onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
-                className="input-field min-h-[100px] resize-y"
+                className="input-field min-h-[80px] lg:min-h-[100px] resize-y"
                 placeholder="Detalhes extras: tipo de evento, repertório especial, estrutura necessária, contato local..."
                 rows={3}
               />
             </div>
-            <div className="flex gap-4 pt-2">
+            <div className="flex flex-col sm:flex-row gap-3 pt-1 lg:pt-2">
               <button
                 type="submit"
-                className="btn-primary flex-1 py-3"
+                className="btn-primary flex-1 py-2.5 lg:py-3 text-sm lg:text-base"
               >
                 {editingEvent ? 'Salvar Alterações' : 'Adicionar Evento'}
               </button>
@@ -368,7 +368,7 @@ export default function AdminPanel() {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="btn-secondary px-6 py-3"
+                  className="btn-secondary px-4 lg:px-6 py-2.5 lg:py-3 text-sm lg:text-base"
                 >
                   Cancelar
                 </button>
@@ -378,75 +378,75 @@ export default function AdminPanel() {
         </div>
 
         {/* Events List */}
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-4">
+        <div className="p-4 lg:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 lg:mb-4">
             <h3 className="font-semibold text-stage-50 flex items-center gap-2">
-              <svg className="w-5 h-5 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <svg className="w-4 h-4 lg:w-5 lg:h-5 text-gold-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
               </svg>
               Eventos Cadastrados ({events.length})
             </h3>
-            <span className="text-xs text-stage-500 bg-stage-800/50 px-2 py-1 rounded">Ctrl+Shift+A para fechar</span>
+            <span className="text-xs text-stage-500 bg-stage-800/50 px-2 py-1 rounded whitespace-nowrap">Ctrl+Shift+A para fechar</span>
           </div>
 
           {events.length === 0 ? (
-            <div className="card-stage text-center py-12">
-              <svg className="w-12 h-12 mx-auto text-stage-600 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <div className="card-stage text-center py-8 lg:py-12">
+              <svg className="w-10 h-10 lg:w-12 lg:h-12 mx-auto text-stage-600 mb-3 lg:mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <p className="text-stage-500">Nenhum evento cadastrado</p>
               <p className="text-stage-600 text-sm mt-1">Adicione seu primeiro evento acima</p>
             </div>
           ) : (
-            <div className="space-y-3 max-h-[500px] overflow-y-auto">
+            <div className="space-y-2 lg:space-y-3 max-h-[500px] overflow-y-auto">
               {events.map((event) => (
                 <div key={event.id} className="card-stage group hover:border-gold-500/30 transition-all">
-                  <div className="p-4 sm:p-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                      <div className="flex items-center gap-4 min-w-0 flex-1">
-                        <div className="flex-shrink-0 w-16 h-16 rounded-xl bg-gold-gradient/20 flex items-center justify-center border border-gold-500/30">
+                  <div className="p-3 lg:p-4 sm:p-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 lg:gap-4">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="flex-shrink-0 w-14 h-14 lg:w-16 lg:h-16 rounded-xl bg-gold-gradient/20 flex items-center justify-center border border-gold-500/30">
                           <div className="text-center">
-                            <span className="font-display text-2xl font-bold text-gold-500">
+                            <span className="font-display text-xl lg:text-2xl font-bold text-gold-500">
                               {event.date.split('-')[2]}
                             </span>
-                            <span className="block text-xs font-medium text-gold-500 uppercase">
+                            <span className="block text-[10px] lg:text-xs font-medium text-gold-500 uppercase">
                               {event.date.split('-')[1]}
                             </span>
                           </div>
                         </div>
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap mb-1">
-                            <h4 className="font-display text-lg font-bold text-stage-50 truncate">
+                          <div className="flex items-center gap-1.5 lg:gap-2 flex-wrap mb-1">
+                            <h4 className="font-display text-base lg:text-lg font-bold text-stage-50 truncate">
                               {event.venue}
                             </h4>
                             {event.id === 'default-1' && (
-                              <span className="px-2 py-0.5 rounded text-xs font-bold bg-gold-500 text-stage-950 flex items-center gap-1">
-                                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                              <span className="px-1.5 lg:px-2 py-0.5 rounded text-[10px] lg:text-xs font-bold bg-gold-500 text-stage-950 flex items-center gap-1 whitespace-nowrap">
+                                <svg className="w-2.5 h-2.5 lg:w-3 lg:h-3" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                                   <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                                 </svg>
                                 Padrão
                               </span>
                             )}
                           </div>
-                          <p className="text-stage-400 text-sm">{event.city}</p>
-                          <p className="text-stage-500 text-sm flex items-center gap-1">
-                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <p className="text-stage-400 text-xs lg:text-sm">{event.city}</p>
+                          <p className="text-stage-500 text-xs lg:text-sm flex items-center gap-1">
+                            <svg className="w-3 h-3 lg:w-3.5 lg:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             {event.time} • {formatDayOfWeek(event.date)}, {formatDate(event.date)}
                           </p>
                           {event.notes && (
-                            <p className="text-stage-600 text-sm mt-2 line-clamp-2 italic">{event.notes}</p>
+                            <p className="text-stage-600 text-xs lg:text-sm mt-1.5 lg:mt-2 line-clamp-2 italic">{event.notes}</p>
                           )}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2 sm:flex-col sm:items-end">
+                      <div className="flex items-center gap-1.5 lg:gap-2 sm:flex-col sm:items-end w-full sm:w-auto">
                         <button
                           onClick={() => handleEdit(event)}
-                          className="px-3 py-1.5 rounded-lg bg-stage-800/50 text-stage-400 hover:text-gold-500 hover:bg-gold-500/10 border border-stage-700/50 transition-all text-sm font-medium flex items-center gap-1"
+                          className="px-2.5 lg:px-3 py-1.5 rounded-lg bg-stage-800/50 text-stage-400 hover:text-gold-500 hover:bg-gold-500/10 border border-stage-700/50 transition-all text-xs lg:text-sm font-medium flex items-center gap-1 w-full sm:w-auto justify-center"
                           aria-label={`Editar evento ${event.venue}`}
                         >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <svg className="w-3.5 h-3.5 lg:w-4 lg:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                           </svg>
                           <span className="hidden sm:inline">Editar</span>
@@ -454,10 +454,10 @@ export default function AdminPanel() {
                         <button
                           onClick={() => handleDelete(event.id)}
                           disabled={event.id === 'default-1'}
-                          className="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 border border-red-500/30 transition-all text-sm font-medium flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="px-2.5 lg:px-3 py-1.5 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 border border-red-500/30 transition-all text-xs lg:text-sm font-medium flex items-center gap-1 w-full sm:w-auto justify-center disabled:opacity-50 disabled:cursor-not-allowed"
                           aria-label={`Excluir evento ${event.venue}`}
                         >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <svg className="w-3.5 h-3.5 lg:w-4 lg:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                           </svg>
                           <span className="hidden sm:inline">Excluir</span>
@@ -471,17 +471,17 @@ export default function AdminPanel() {
           )}
 
           {/* Quick Actions */}
-          <div className="mt-6 pt-6 border-t border-stage-700/30">
-            <h4 className="font-medium text-stage-400 mb-3">Ações Rápidas</h4>
-            <div className="flex flex-wrap gap-3">
+          <div className="mt-4 lg:mt-6 pt-4 lg:pt-6 border-t border-stage-700/30">
+            <h4 className="font-medium text-stage-400 mb-2 lg:mb-3">Ações Rápidas</h4>
+            <div className="flex flex-col sm:flex-row gap-2 lg:gap-3">
               <button
                 onClick={handleExport}
-                className="px-4 py-2 rounded-lg bg-stage-800/50 text-stage-300 hover:text-gold-500 hover:bg-gold-500/10 border border-stage-700/50 transition-all text-sm font-medium flex items-center gap-2"
+                className="px-3 lg:px-4 py-2 rounded-lg bg-stage-800/50 text-stage-300 hover:text-gold-500 hover:bg-gold-500/10 border border-stage-700/50 transition-all text-xs lg:text-sm font-medium flex items-center gap-1.5 lg:gap-2 w-full sm:w-auto justify-center"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
-                Copiar JSON para Área de Transferência
+                <span className="hidden sm:inline">Copiar JSON para Área de Transferência</span>
               </button>
               <button
                 onClick={() => {
@@ -490,12 +490,12 @@ export default function AdminPanel() {
                     showToast('Evento padrão restaurado!', 'success');
                   }
                 }}
-                className="px-4 py-2 rounded-lg bg-stage-800/50 text-stage-300 hover:text-gold-500 hover:bg-gold-500/10 border border-stage-700/50 transition-all text-sm font-medium flex items-center gap-2"
+                className="px-3 lg:px-4 py-2 rounded-lg bg-stage-800/50 text-stage-300 hover:text-gold-500 hover:bg-gold-500/10 border border-stage-700/50 transition-all text-xs lg:text-sm font-medium flex items-center gap-1.5 lg:gap-2 w-full sm:w-auto justify-center"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
-                Restaurar Padrão
+                <span className="hidden sm:inline">Restaurar Padrão</span>
               </button>
             </div>
           </div>
