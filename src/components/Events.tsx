@@ -138,7 +138,7 @@ export default function Events() {
                 Levo toda a estrutura e faço o repertório personalizado para seu evento.
               </p>
               <button
-                className="btn-primary"
+                className="btn-primary w-full sm:w-auto"
                 onClick={() => {
                   const event = new CustomEvent('open-whatsapp', {
                     detail: { message: 'Gostaria de contratar para um evento privado...' }
@@ -219,7 +219,7 @@ function FeaturedEventCard({ event, index }: { event: typeof events[0]; index: n
         </div>
 
         <button
-          className="btn-primary w-full mt-auto py-2.5 lg:py-3 text-sm lg:text-base"
+          className="btn-primary w-full py-2.5 lg:py-3 text-sm lg:text-base whitespace-nowrap"
           disabled={event.status === 'Esgotado' || event.status === 'Evento Privado'}
         >
           {event.status === 'Esgotado' ? 'Esgotado' : event.status === 'Evento Privado' ? 'Evento Privado' : 'Ver Ingressos'}
@@ -242,7 +242,7 @@ function EventCard({ event }: { event: typeof events[0] }) {
         </div>
 
         {/* Event Info */}
-        <div className="flex-1 flex flex-col justify-between">
+        <div className="flex-1 flex flex-col justify-between min-w-0">
           <div>
             <div className="flex flex-wrap items-center gap-1.5 mb-2">
               <span className="px-2.5 py-1 rounded-full bg-gold-500/20 text-gold-500 text-xs font-medium border border-gold-500/30 whitespace-nowrap">
@@ -295,12 +295,12 @@ function EventCard({ event }: { event: typeof events[0] }) {
           </div>
 
           {/* Action */}
-          <div className="flex items-center gap-3 pt-3 border-t border-stage-700/30">
-            <span className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium ${event.statusColor} whitespace-nowrap`}>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-3 border-t border-stage-700/30 w-full">
+            <span className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium ${event.statusColor} whitespace-nowrap text-center`}>
               {event.status}
             </span>
             <button
-              className="btn-primary w-full sm:flex-none py-2.5 text-sm"
+              className="btn-primary w-full py-2.5 text-sm whitespace-nowrap"
               disabled={event.status === 'Esgotado' || event.status === 'Evento Privado'}
             >
               {event.status === 'Esgotado' ? 'Esgotado' : event.status === 'Evento Privado' ? 'Evento Privado' : 'Ver Ingressos'}
