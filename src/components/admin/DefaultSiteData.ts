@@ -5,13 +5,13 @@ import type { SiteData } from './AdminTypes';
 export const DEFAULT_SITE_DATA: SiteData = {
   hero: {
     title: 'Rogerinho Acústico',
-    subtitle: 'Mais de 15 anos transformando eventos em experiências inesquecíveis com MPB, Pop Rock, Samba, Reggae e Sertanejo',
+    subtitle: 'Mais de 30 anos transformando eventos em experiências inesquecíveis com MPB, Pop Rock, Samba, Reggae e Sertanejo',
     location: 'Nova Fátima - Paraná',
     backgroundImage: '/rogerio-capa.png',
     backgroundVideo: '',
     ctaText: 'Solicitar Orçamento',
     stats: [
-      { id: '1', value: '15+', label: 'Anos de Música' },
+      { id: '1', value: '30+', label: 'Anos de Música' },
       { id: '2', value: '500+', label: 'Shows Realizados' },
       { id: '3', value: '5', label: 'Estilos Musicais' },
       { id: '4', value: '100%', label: 'Clientes Satisfeitos' },
@@ -30,14 +30,21 @@ export const DEFAULT_SITE_DATA: SiteData = {
   },
   about: {
     title: 'Sobre Mim',
-    subtitle: 'Mais de 15 anos levando emoção através da música para os mais variados palcos do Paraná',
+    subtitle: 'Mais de 30 anos levando emoção através da música para os mais variados palcos do Paraná',
     bio: `Natural de <strong>Nova Fátima - Paraná</strong>, Rogerinho Acústico cresceu ouvindo os grandes mestres da música brasileira. Desde criança, a música foi sua maior paixão e, aos 14 anos, pegou seu primeiro violão e nunca mais largou.
 
-Sua formação musical passou por rodas de samba, festas de peão, festivais de MPB, noites de pop rock e reggae, além do sertanejo universitário. Essa diversidade moldou um artista único, capaz de transitar com naturalidade entre a suavidade da MPB, a energia contagiante do pop rock e reggae, o ritmo do samba e a emoção do sertanejo.
+Com <span className="font-semibold text-gold-500">mais de 30 anos de carreira</span>, sua trajetória inclui passagens marcantes:
+<strong>ex-cantor principal da Banda New Sound</strong> e <strong>líder da Banda Via Brasil nos anos 90</strong>
+(com passagem de <strong>Hugo Pena</strong> e técnicos de som <strong>PA</strong>),
+consolidando experiência em grandes palcos e estúdios.
 
-Ao longo de <strong>15+ anos de carreira</strong>, Rogerinho se apresentou nos principais palcos e casas da região: <strong>Aguativa Resort, Tayayá Resort, Morro dos Anjos Resort, Dom Joaquim, Cachaçaria Água Doce, Dom Bistrô (Bandeirantes), Brasear Espetaria (Cornélio Procópio)</strong>, além de inúmeros <strong>Eventos Gerais</strong> como casamentos, aniversários de 15 anos, bodas, confraternizações e festas privadas.
+Atualmente em <strong>carreira solo em voz e violão</strong>, Rogerinho se apresentou nos principais palcos e casas da região:
+<strong>Aguativa Resort, Tayayá Resort, Morro dos Anjos Resort, Dom Joaquim, Cachaçaria Água Doce, Dom Bistrô (Bandeirantes), Brasear Espetaria (Cornélio Procópio)</strong>,
+além de inúmeros <strong>Eventos Gerais</strong> como casamentos, aniversários de 15 anos, bodas, confraternizações e festas privadas.
 
-Hoje, com mais de <strong>500 shows realizados</strong>, Rogerinho leva para cada palco não apenas técnica vocal apurada, mas principalmente <strong>alma e verdade</strong>. Cada apresentação é pensada exclusivamente para o momento, criando uma conexão genuína com o público.`,
+Com mais de <strong>500 shows realizados</strong>,
+Rogerinho leva para cada palco não apenas técnica vocal apurada, mas principalmente
+<strong>alma e verdade</strong>. Cada apresentação é pensada exclusivamente para o momento, criando uma conexão genuína com o público.`,
     highlights: [
       { id: '1', icon: '🎤', title: 'Versatilidade', description: 'Domínio de cinco estilos: MPB, Pop Rock, Samba, Reggae e Sertanejo' },
       { id: '2', icon: '🎭', title: 'Presença de Palco', description: 'Carisma e energia que envolvem o público do início ao fim' },
@@ -49,7 +56,7 @@ Hoje, com mais de <strong>500 shows realizados</strong>, Rogerinho leva para cad
       { id: '2', year: '2013', title: 'Primeiros Shows Regionais', description: 'Apresentações em casas como Aguativa Resort, Tayayá Resort e Dom Joaquim' },
       { id: '3', year: '2017', title: 'Consolidação no Paraná', description: 'Referência em eventos: casamentos, formaturas, festas de 15 anos, bodas, confraternizações e corporativos' },
       { id: '4', year: '2021', title: 'Estrutura Própria', description: 'Aquisição de som, iluminação e equipamentos para atendimento completo' },
-      { id: '5', year: '2024', title: 'Atualmente', description: '15+ anos de carreira, 500+ shows, agenda lotada em todo Norte do Paraná' },
+      { id: '5', year: '2024', title: 'Atualmente', description: '30+ anos de carreira, 500+ shows, agenda lotada em todo Norte do Paraná' },
     ],
   },
   repertoire: {
@@ -224,7 +231,7 @@ Hoje, com mais de <strong>500 shows realizados</strong>, Rogerinho leva para cad
       { id: '1', value: '4.9/5', label: 'Avaliação Média', icon: '⭐' },
       { id: '2', value: '500+', label: 'Clientes Satisfeitos', icon: '👥' },
       { id: '3', value: '98%', label: 'Taxa de Recomendação', icon: '💚' },
-      { id: '4', value: '15+', label: 'Anos de Confiança', icon: '🏆' },
+      { id: '4', value: '30+', label: 'Anos de Confiança', icon: '🏆' },
     ],
   },
   whatsapp: {
@@ -238,7 +245,7 @@ Hoje, com mais de <strong>500 shows realizados</strong>, Rogerinho leva para cad
   },
   footer: {
     brandName: 'Rogerinho Acústico',
-    description: 'Cantor e intérprete versátil com mais de 15 anos de experiência. Especialista em MPB, Pop Rock, Samba, Reggae e Sertanejo para transformar seu evento em uma experiência inesquecível. Baseado em Nova Fátima - PR, atende toda a região Norte do Paraná.',
+    description: 'Cantor e intérprete versátil com mais de 30 anos de experiência. Especialista em MPB, Pop Rock, Samba, Reggae e Sertanejo para transformar seu evento em uma experiência inesquecível. Baseado em Nova Fátima - PR, atende toda a região Norte do Paraná.',
     email: 'rogerinho@show.com.br',
     address: 'Nova Fátima - PR',
     socialLinks: [

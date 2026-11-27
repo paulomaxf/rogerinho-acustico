@@ -87,7 +87,7 @@ export default function Hero({ onWhatsAppClick, nextEvent }: HeroProps) {
 
             <ScrollReveal delay={200}>
               <p className="text-base sm:text-lg lg:text-xl xl:text-2xl text-stage-400 max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed font-light">
-                Mais de 15 anos transformando eventos em experiências inesquecíveis com MPB, Pop Rock, Samba, Reggae e Sertanejo
+                Mais de 30 anos transformando eventos em experiências inesquecíveis com MPB, Pop Rock, Samba, Reggae e Sertanejo
               </p>
             </ScrollReveal>
 
@@ -210,7 +210,7 @@ export default function Hero({ onWhatsAppClick, nextEvent }: HeroProps) {
 
             {/* Stats badges - Mobile: 4th (2x2 grid), Desktop: in right column */}
             <StaggeredReveal staggerDelay={150} delay={600} className="mt-8 lg:hidden grid grid-cols-2 gap-3 lg:gap-4 w-full">
-              <StatBadge value="15+" label="Anos de Música" />
+              <StatBadge value="30+" label="Anos de Música" />
               <StatBadge value="500+" label="Shows Realizados" />
               <StatBadge value="5" label="Estilos Musicais" />
               <StatBadge value="100%" label="Clientes Satisfeitos" />
@@ -269,7 +269,7 @@ export default function Hero({ onWhatsAppClick, nextEvent }: HeroProps) {
 
             {/* Stats badges - Desktop only (shown in right column) */}
             <StaggeredReveal staggerDelay={150} delay={400} className="mt-10 hidden lg:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
-              <StatBadge value="15+" label="Anos de Música" />
+              <StatBadge value="30+" label="Anos de Música" />
               <StatBadge value="500+" label="Shows Realizados" />
               <StatBadge value="5" label="Estilos Musicais" />
               <StatBadge value="100%" label="Clientes Satisfeitos" />

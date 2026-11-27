@@ -15,7 +15,7 @@ export default function About() {
     { year: '2013', title: 'Primeiros Shows Regionais', desc: 'Apresentações no Aguativa Resort, Tayayá Resort, Morro dos Anjos Resort e Dom Joaquim' },
     { year: '2017', title: 'Consolidação no Paraná', desc: 'Referência em eventos: casamentos, formaturas, festas de 15 anos, bodas, confraternizações e corporativos' },
     { year: '2021', title: 'Estrutura Própria', desc: 'Aquisição de som, iluminação e equipamentos para atendimento completo' },
-    { year: '2024', title: 'Atualmente', desc: '15+ anos de carreira, 500+ shows, agenda lotada em todo Norte do Paraná' },
+    { year: '2024', title: 'Atualmente', desc: '30+ anos de carreira, 500+ shows, agenda lotada em todo Norte do Paraná' },
   ];
 
   return (
@@ -37,7 +37,7 @@ export default function About() {
           </ScrollReveal>
           <ScrollReveal delay={200}>
             <p className="section-subtitle">
-              Mais de 15 anos levando emoção através da música para os mais variados palcos do Paraná
+              Mais de 30 anos levando emoção através da música para os mais variados palcos do Paraná
             </p>
           </ScrollReveal>
         </div>
@@ -59,18 +59,18 @@ export default function About() {
                       e nunca mais largou.
                     </p>
                     <p>
-                      Sua formação musical passou por rodas de samba, festas de peão, festivais de MPB, noites de pop rock e reggae,
-                      além do sertanejo universitário. Essa diversidade moldou um artista único, capaz de
-                      transitar com naturalidade entre a suavidade da MPB, a energia contagiante do pop rock e reggae,
-                      o ritmo do samba e a emoção do sertanejo.
+                      Com <span className="font-semibold text-gold-500">mais de 30 anos de carreira</span>, sua trajetória inclui passagens marcantes:
+                      <strong>ex-cantor principal da Banda New Sound</strong> e <strong>líder da Banda Via Brasil nos anos 90</strong>
+                      (com passagem de <strong>Hugo Pena</strong> e técnicos de som <strong>PA</strong>),
+                      consolidando experiência em grandes palcos e estúdios.
                     </p>
                     <p>
-                      Ao longo de <span className="font-semibold text-gold-500">15+ anos de carreira</span>, Rogerinho se apresentou nos principais palcos e casas da região:
+                      Atualmente em <strong>carreira solo em voz e violão</strong>, Rogerinho se apresentou nos principais palcos e casas da região:
                       <span className="font-semibold text-gold-500">Aguativa Resort, Tayayá Resort, Morro dos Anjos Resort, Dom Joaquim, Cachaçaria Água Doce, Dom Bistrô (Bandeirantes), Brasear Espetaria (Cornélio Procópio)</span>,
                       além de inúmeros <strong>Eventos Gerais</strong> como casamentos, aniversários de 15 anos, bodas, confraternizações e festas privadas.
                     </p>
                     <p>
-                      Hoje, com mais de <span className="font-semibold text-gold-500">500 shows realizados</span>,
+                      Com mais de <span className="font-semibold text-gold-500">500 shows realizados</span>,
                       Rogerinho leva para cada palco não apenas técnica vocal apurada, mas principalmente
                       <span className="font-semibold text-gold-500">alma e verdade</span>. Cada apresentação
                       é pensada exclusivamente para o momento, criando uma conexão genuína com o público.

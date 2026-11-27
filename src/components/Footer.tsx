@@ -72,7 +72,7 @@ export default function Footer() {
                 <span className="font-display text-2xl font-bold text-stage-50">Rogerinho Acústico</span>
               </div>
               <p className="text-stage-400 max-w-md mb-6 leading-relaxed">
-                Cantor e intérprete versátil com mais de 15 anos de experiência.
+                Cantor e intérprete versátil com mais de 30 anos de experiência.
                 Especialista em MPB, Pop Rock, Samba, Reggae e Sertanejo para transformar seu evento em uma experiência inesquecível.
                 Baseado em Nova Fátima - PR, atende toda a região Norte do Paraná.
               </p>
