@@ -59,114 +59,89 @@ export default function Footer() {
       <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2240%22%20fill%3D%22none%22%20stroke%3D%22%23eab308%22%20stroke-width%3D%220.5%22%20opacity%3D%220.03%22%2F%3E%3C%2Fsvg%3E')] opacity-50" aria-hidden="true" />
 
       <div className="section-container relative py-16 lg:py-24">
-        {/* Mobile-first layout: Brand + Social at top, then 2-col grid for Nav/Serviços, then Contato full width */}
-        <div className="space-y-10 lg:space-y-0">
-          {/* Brand + Social - Full width on mobile, 2 cols on desktop */}
-          <div className="grid lg:grid-cols-5 gap-8 lg:gap-12">
-            <div className="lg:col-span-2">
-              <ScrollReveal delay={0}>
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-14 h-14 rounded-full bg-gold-gradient flex items-center justify-center shadow-gold-glow">
-                    <svg className="w-8 h-8 text-stage-950" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                      <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
-                    </svg>
-                  </div>
-                  <span className="font-display text-2xl font-bold text-stage-50">Rogerinho Acústico</span>
+        {/* Brand + Social at top */}
+        <div className="grid lg:grid-cols-5 gap-8 lg:gap-12 mb-10 lg:mb-0">
+          <div className="lg:col-span-2">
+            <ScrollReveal delay={0}>
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-14 h-14 rounded-full bg-gold-gradient flex items-center justify-center shadow-gold-glow">
+                  <svg className="w-8 h-8 text-stage-950" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+                  </svg>
                 </div>
-                <p className="text-stage-400 max-w-md mb-6 leading-relaxed">
-                  Cantor e intérprete versátil com mais de 15 anos de experiência.
-                  Especialista em MPB, Pop Rock, Samba, Reggae e Sertanejo para transformar seu evento em uma experiência inesquecível.
-                  Baseado em Nova Fátima - PR, atende toda a região Norte do Paraná.
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  {socialLinks.map((social) => (
-                    <a
-                      key={social.name}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-10 h-10 rounded-xl bg-stage-900 border border-stage-700 flex items-center justify-center text-stage-400 hover:text-gold-500 hover:border-gold-500/30 hover:bg-gold-500/10 transition-all duration-300"
-                      aria-label={social.name}
-                    >
-                      {social.icon}
-                    </a>
-                  ))}
-                </div>
-              </ScrollReveal>
-            </div>
-
-            {/* Navegação - Mobile: 1 of 2 cols in grid, Desktop: 1 col */}
-            <div className="grid grid-cols-2 lg:grid-cols-1 lg:col-span-1">
-              <ScrollReveal delay={100}>
-                <h4 className="font-semibold text-stage-50 mb-4">Navegação</h4>
-                <ul className="space-y-3" role="list">
-                  {footerLinks['Navegação'].map((link) => (
-                    <li key={link.label}>
-                      <a
-                        href={link.href}
-                        className="text-stage-400 hover:text-gold-500 transition-colors duration-300 text-sm"
-                        target={link.href.startsWith('http') ? '_blank' : undefined}
-                        rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      >
-                        {link.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </ScrollReveal>
-
-              {/* Serviços - Mobile: 2 of 2 cols in grid, Desktop: 1 col */}
-              <ScrollReveal delay={150}>
-                <h4 className="font-semibold text-stage-50 mb-4">Serviços</h4>
-                <ul className="space-y-3" role="list">
-                  {footerLinks['Serviços'].map((link) => (
-                    <li key={link.label}>
-                      <a
-                        href={link.href}
-                        className="text-stage-400 hover:text-gold-500 transition-colors duration-300 text-sm"
-                        target={link.href.startsWith('http') ? '_blank' : undefined}
-                        rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      >
-                        {link.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </ScrollReveal>
-            </div>
-
-            {/* Contato - Mobile: full width below grid, Desktop: 1 col */}
-            <div className="lg:col-span-1 grid grid-cols-1">
-              <ScrollReveal delay={200}>
-                <h4 className="font-semibold text-stage-50 mb-4">Contato</h4>
-                <ul className="space-y-3" role="list">
-                  {footerLinks['Contato'].map((link) => (
-                    <li key={link.label}>
-                      <a
-                        href={link.href}
-                        className="text-stage-400 hover:text-gold-500 transition-colors duration-300 text-sm"
-                        target={link.href.startsWith('http') ? '_blank' : undefined}
-                        rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      >
-                        {link.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </ScrollReveal>
-            </div>
+                <span className="font-display text-2xl font-bold text-stage-50">Rogerinho Acústico</span>
+              </div>
+              <p className="text-stage-400 max-w-md mb-6 leading-relaxed">
+                Cantor e intérprete versátil com mais de 15 anos de experiência.
+                Especialista em MPB, Pop Rock, Samba, Reggae e Sertanejo para transformar seu evento em uma experiência inesquecível.
+                Baseado em Nova Fátima - PR, atende toda a região Norte do Paraná.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {socialLinks.map((social) => (
+                  <a
+                    key={social.name}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-10 h-10 rounded-xl bg-stage-900 border border-stage-700 flex items-center justify-center text-stage-400 hover:text-gold-500 hover:border-gold-500/30 hover:bg-gold-500/10 transition-all duration-300"
+                    aria-label={social.name}
+                  >
+                    {social.icon}
+                  </a>
+                ))}
+              </div>
+            </ScrollReveal>
           </div>
 
-          {/* Contato - Mobile only: full width below the 2-col grid */}
-          <div className="lg:hidden">
-            <ScrollReveal delay={250}>
-              <h4 className="font-semibold text-stage-50 mb-4">Contato</h4>
-              <ul className="space-y-3" role="list">
+          {/* Three sections in 3-col grid on mobile, 3 separate cols on desktop */}
+          <div className="lg:col-span-3 grid grid-cols-3 gap-4 lg:grid-cols-1 lg:gap-8">
+            {/* Navegação */}
+            <ScrollReveal delay={100}>
+              <h4 className="font-semibold text-stage-50 mb-3 text-sm">Navegação</h4>
+              <ul className="space-y-2" role="list">
+                {footerLinks['Navegação'].map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      className="text-stage-400 hover:text-gold-500 transition-colors duration-300 text-xs leading-snug"
+                      target={link.href.startsWith('http') ? '_blank' : undefined}
+                      rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </ScrollReveal>
+
+            {/* Serviços */}
+            <ScrollReveal delay={150}>
+              <h4 className="font-semibold text-stage-50 mb-3 text-sm">Serviços</h4>
+              <ul className="space-y-2" role="list">
+                {footerLinks['Serviços'].map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      className="text-stage-400 hover:text-gold-500 transition-colors duration-300 text-xs leading-snug truncate"
+                      target={link.href.startsWith('http') ? '_blank' : undefined}
+                      rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </ScrollReveal>
+
+            {/* Contato */}
+            <ScrollReveal delay={200}>
+              <h4 className="font-semibold text-stage-50 mb-3 text-sm">Contato</h4>
+              <ul className="space-y-2" role="list">
                 {footerLinks['Contato'].map((link) => (
                   <li key={link.label}>
                     <a
                       href={link.href}
-                      className="text-stage-400 hover:text-gold-500 transition-colors duration-300 text-sm"
+                      className="text-stage-400 hover:text-gold-500 transition-colors duration-300 text-xs leading-snug"
                       target={link.href.startsWith('http') ? '_blank' : undefined}
                       rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                     >
