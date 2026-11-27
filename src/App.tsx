@@ -55,7 +55,7 @@ function App() {
 
       <Footer />
 
-      <WhatsAppFloat onClick={() => setIsWhatsAppOpen(true)} />
+      <WhatsAppFloat />
 
       <WhatsAppModal
         isOpen={isWhatsAppOpen}
