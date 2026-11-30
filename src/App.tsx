@@ -4,6 +4,7 @@ import Hero from './components/Hero';
 import About from './components/About';
 import Repertoire from './components/Repertoire';
 import Events from './components/Events';
+import CompactGallery from './components/CompactGallery';
 import WhatsAppFloat from './components/WhatsAppFloat';
 import WhatsAppModal from './components/WhatsAppModal';
 import Footer from './components/Footer';
@@ -51,6 +52,7 @@ function App() {
         <About />
         <Repertoire />
         <Events />
+        <CompactGallery />
       </main>
 
       <Footer />

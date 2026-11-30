@@ -185,6 +185,7 @@ export default function Footer() {
           </div>
         </ScrollReveal>
       </div>
+
     </footer>
   );
 }
