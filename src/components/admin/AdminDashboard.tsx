@@ -1481,8 +1481,23 @@ function EventsTab({ data, onChange }: { data: SiteData['events']; onChange: (da
           onChange={setEvents}
           addButtonLabel="Adicionar Evento"
           onAdd={() => setEvents([...events, { id: `evt-${Date.now()}`, date: '', time: '20:00', venue: '', city: '', type: 'Show Ao Vivo', genre: 'Sertanejo / Pagode / Samba / MPB', status: 'Confirmado', statusColor: 'text-green-500 bg-green-500/10 border-green-500/20', featured: false, notes: '' }])}
-          renderItem={(event, index, _moveUp, _moveDown, _onDelete) => (
+          renderItem={(event, index, _moveUp, _moveDown, onDelete) => (
             <div className="space-y-3">
+              {/* Delete button */}
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (window.confirm(`Excluir evento "${event.title || 'sem título'}" (${event.date})?`)) {
+                      onDelete(index);
+                    }
+                  }}
+                  className="btn-danger text-sm px-3 py-1 hover:opacity-80 transition-opacity"
+                  title="Excluir este evento da agenda"
+                >
+                  🗑️ Excluir
+                </button>
+              </div>
               <div className="grid sm:grid-cols-4 gap-3">
                 <InputField label="Data" className="sm:col-span-1">
                   <input type="date" value={event.date} onChange={(e) => {
