@@ -1,11 +1,17 @@
-/** Admin System Types - Centralized type definitions */
+// ============ TYPE DEFINITIONS FOR ADMIN DASHBOARD ============
 
-// Site Configuration Types
+export interface StatItem {
+  id: string;
+  value: string;
+  label: string;
+  icon?: string;
+}
+
 export interface NextEventConfig {
   enabled: boolean;
   title: string;
-  date: string;      // YYYY-MM-DD
-  time: string;      // HH:MM
+  date: string;
+  time: string;
   venue: string;
   city: string;
   type: string;
@@ -17,28 +23,14 @@ export interface HeroConfig {
   title: string;
   subtitle: string;
   location: string;
-  backgroundImage: string;     // Foto de capa
-  backgroundVideo?: string;    // Video de capa (opcional)
   ctaText: string;
-  stats: StatBadge[];
-  nextEvent?: NextEventConfig;
+  backgroundImage: string;
+  backgroundVideo?: string;
+  stats: StatItem[];
+  nextEvent: NextEventConfig;
 }
 
-export interface StatBadge {
-  id: string;
-  value: string;
-  label: string;
-}
-
-export interface AboutConfig {
-  title: string;
-  subtitle: string;
-  bio: string;
-  highlights: Highlight[];
-  journey: JourneyItem[];
-}
-
-export interface Highlight {
+export interface HighlightItem {
   id: string;
   icon: string;
   title: string;
@@ -52,13 +44,15 @@ export interface JourneyItem {
   description: string;
 }
 
-export interface RepertoireConfig {
+export interface AboutConfig {
   title: string;
   subtitle: string;
-  genres: Genre[];
+  bio: string;
+  highlights: HighlightItem[];
+  journey: JourneyItem[];
 }
 
-export interface Genre {
+export interface GenreItem {
   id: string;
   label: string;
   icon: string;
@@ -67,11 +61,10 @@ export interface Genre {
   songs: string[];
 }
 
-export interface GalleryConfig {
+export interface RepertoireConfig {
   title: string;
   subtitle: string;
-  videos: VideoItem[];
-  photos: PhotoItem[];
+  genres: GenreItem[];
 }
 
 export interface VideoItem {
@@ -88,31 +81,35 @@ export interface PhotoItem {
   caption?: string;
 }
 
-export interface EventsConfig {
+export interface GalleryConfig {
   title: string;
   subtitle: string;
-  events: EventItem[];
+  videos: VideoItem[];
+  photos: PhotoItem[];
 }
 
 export interface EventItem {
   id: string;
-  date: string;      // YYYY-MM-DD
-  time: string;      // HH:MM
+  date: string;
+  time: string;
   venue: string;
   city: string;
   type: string;
-  genre: string;
-  status: string;
-  statusColor: string;
-  featured: boolean;
+  genre?: string;
+  status?: string;
+  statusColor?: string;
+  featured?: boolean;
   notes?: string;
+  title?: string;
+  ctaText?: string;
+  ctaHref?: string;
+  image?: string;
 }
 
-export interface TestimonialsConfig {
+export interface EventsConfig {
   title: string;
   subtitle: string;
-  testimonials: TestimonialItem[];
-  stats: TestimonialStat[];
+  events: EventItem[];
 }
 
 export interface TestimonialItem {
@@ -127,17 +124,38 @@ export interface TestimonialItem {
   highlight: string;
 }
 
-export interface TestimonialStat {
-  id: string;
-  value: string;
-  label: string;
-  icon: string;
+export interface TestimonialsConfig {
+  title: string;
+  subtitle: string;
+  testimonials: TestimonialItem[];
+  stats: StatItem[];
+}
+
+export interface PreFilledMessage {
+  [key: string]: string;
 }
 
 export interface WhatsAppConfig {
   phoneNumber: string;
   defaultMessage: string;
-  preFilledMessages: Record<string, string>;
+  preFilledMessages: PreFilledMessage;
+}
+
+export interface SocialLink {
+  id: string;
+  name: string;
+  href: string;
+  icon: string;
+}
+
+export interface NavLinkItem {
+  id: string;
+  label: string;
+  href: string;
+}
+
+export interface NavLinksConfig {
+  [category: string]: NavLinkItem[];
 }
 
 export interface FooterConfig {
@@ -146,24 +164,10 @@ export interface FooterConfig {
   email: string;
   address: string;
   socialLinks: SocialLink[];
-  navigationLinks: Record<string, NavLink[]>;
-  servicesLinks: NavLink[];
+  navigationLinks: NavLinksConfig;
+  servicesLinks: { id: string; label: string; href: string }[];
 }
 
-export interface SocialLink {
-  id: string;
-  name: string;
-  href: string;
-  icon: string; // SVG path or component name
-}
-
-export interface NavLink {
-  id: string;
-  label: string;
-  href: string;
-}
-
-// Complete Site Data
 export interface SiteData {
   hero: HeroConfig;
   about: AboutConfig;
@@ -176,18 +180,16 @@ export interface SiteData {
   updatedAt: string;
 }
 
-// Admin Auth
 export interface AdminUser {
   username: string;
-  passwordHash: string; // In production, use proper hashing
+  passwordHash: string;
 }
 
-// Default Admin Credentials (email: psmaximo0008@gmail.com, password: maxf@1575)
-export const DEFAULT_ADMIN_USER: AdminUser = {
-  username: 'psmaximo0008@gmail.com',
-  // Simple hash for "maxf@1575" - in production use bcrypt
-  passwordHash: 'maxf@1575',
-};
+export interface AdminSession {
+  username: string;
+  loginTime: number;
+  expiresAt: number;
+}
 
 export const STORAGE_KEYS = {
   SITE_DATA: 'rogerinho-site-data',
@@ -195,5 +197,9 @@ export const STORAGE_KEYS = {
   ADMIN_USER: 'rogerinho-admin-user',
 } as const;
 
-// Session duration: 24 hours
+export const DEFAULT_ADMIN_USER: AdminUser = {
+  username: 'psmaximo0008@gmail.com',
+  passwordHash: 'maxf@1575',
+};
+
 export const SESSION_DURATION = 24 * 60 * 60 * 1000;

@@ -2,73 +2,34 @@
 
 import { useState } from 'react';
 import { ScrollReveal, StaggeredReveal } from './ui/ScrollReveal';
+import type { RepertoireConfig } from './admin/AdminTypes';
 
-const repertoireData = {
-  sertanejo: {
-    label: 'Sertanejo',
-    icon: '🎵',
-    color: 'from-amber-500 to-orange-500',
-    bgColor: 'bg-amber-500/10 border-amber-500/20',
-    songs: [
-      'Evidências - Chitãozinho & Xororó',
-      'Fio de Cabelo - Chitãozinho & Xororó',
-      'É o Amor - Zezé Di Camargo & Luciano',
-      'Boate Azul - Milionário & José Rico',
-      'Página de Amigos - Gilberto & Gilmar',
-    ],
-  },
-  pagode: {
-    label: 'Pagode',
-    icon: '🥁',
-    color: 'from-rose-500 to-pink-500',
-    bgColor: 'bg-rose-500/10 border-rose-500/20',
-    songs: [
-      'Deixa a Vida Me Levar - Zeca Pagodinho',
-      'Maneiras - Zeca Pagodinho',
-      'Camarão Que Dorme a Onda Leva - Zeca Pagodinho',
-      'Me Liga - Exaltasamba',
-      'Tá Vendo Aquela Lua - Exaltasamba',
-    ],
-  },
-  samba: {
-    label: 'Samba',
-    icon: '🎶',
-    color: 'from-red-500 to-rose-500',
-    bgColor: 'bg-red-500/10 border-red-500/20',
-    songs: [
-      'Não Deixe o Samba Morrer - Alcione',
-      'Você Me Vira a Cabeça - Alcione',
-      'O Show Tem Que Continuar - Fundo de Quintal',
-      'Vou Festejar - Beth Carvalho',
-      'Aquarela do Brasil - Ary Barroso',
-    ],
-  },
-  mpb: {
-    label: 'MPB',
-    icon: '🎸',
-    color: 'from-emerald-500 to-teal-500',
-    bgColor: 'bg-emerald-500/10 border-emerald-500/20',
-    songs: [
-      'Garota de Ipanema - Tom Jobim / Vinicius',
-      'Chega de Saudade - João Gilberto',
-      'Águas de Março - Elis Regina / Tom Jobim',
-      'Construção - Chico Buarque',
-      'Sampa - Caetano Veloso',
-    ],
-  },
-};
+interface RepertoireProps {
+  repertoire: RepertoireConfig;
+}
 
-type GenreKey = keyof typeof repertoireData;
-
-export default function Repertoire() {
-  const [activeGenre, setActiveGenre] = useState<GenreKey>('sertanejo');
+export default function Repertoire({ repertoire }: RepertoireProps) {
+  // Defensive: ensure repertoire and nested arrays exist
+  const safeRepertoire = repertoire || {
+    title: 'Meu Repertório',
+    subtitle: 'Músicas selecionadas para animar qualquer tipo de evento',
+    genres: [],
+  };
+  const genres = safeRepertoire.genres || [];
+  const [activeGenre, setActiveGenre] = useState<string>(genres[0]?.id || '');
   const [searchTerm, setSearchTerm] = useState('');
 
-  const genres = Object.keys(repertoireData) as GenreKey[];
-  const currentGenre = repertoireData[activeGenre];
-  const filteredSongs = currentGenre.songs.filter(song =>
+  const currentGenre = genres.find(g => g.id === activeGenre) || genres[0] || {
+    id: '',
+    label: 'Repertório',
+    icon: '🎵',
+    color: 'from-gray-500 to-gray-600',
+    bgColor: 'bg-stage-800/50 border-stage-700/50',
+    songs: [],
+  };
+  const filteredSongs = currentGenre?.songs.filter(song =>
     song.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  ) || [];
 
   return (
     <section
@@ -81,15 +42,15 @@ export default function Repertoire() {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <ScrollReveal delay={0}>
             <span className="inline-block px-4 py-1.5 rounded-full bg-gold-500/10 border border-gold-500/20 text-gold-500 text-sm font-medium mb-4">
-              Repertório Ecletico
+              Repertório Eclético
             </span>
           </ScrollReveal>
           <ScrollReveal delay={100}>
-            <h2 id="repertoire-title" className="section-title">Meu Repertório</h2>
+            <h2 id="repertoire-title" className="section-title">{repertoire.title || 'Meu Repertório'}</h2>
           </ScrollReveal>
           <ScrollReveal delay={200}>
             <p className="section-subtitle">
-              20 músicas selecionadas para animar qualquer tipo de evento
+              {repertoire.subtitle || `${genres.reduce((acc, g) => acc + g.songs.length, 0)} músicas selecionadas para animar qualquer tipo de evento`}
             </p>
           </ScrollReveal>
         </div>
@@ -99,21 +60,21 @@ export default function Repertoire() {
           <div className="flex flex-wrap justify-center gap-2 mb-10" role="tablist" aria-label="Estilos musicais">
             {genres.map((genre) => (
               <button
-                key={genre}
-                onClick={() => setActiveGenre(genre)}
+                key={genre.id}
+                onClick={() => setActiveGenre(genre.id)}
                 role="tab"
-                aria-selected={activeGenre === genre}
-                aria-controls={`panel-${genre}`}
-                id={`tab-${genre}`}
+                aria-selected={activeGenre === genre.id}
+                aria-controls={`panel-${genre.id}`}
+                id={`tab-${genre.id}`}
                 className={`relative px-4 py-2.5 rounded-full font-semibold text-sm transition-all duration-300 whitespace-nowrap ${
-                  activeGenre === genre
+                  activeGenre === genre.id
                     ? 'bg-gold-gradient text-stage-950 shadow-gold-glow'
                     : 'bg-stage-900/50 text-stage-400 border border-stage-700/50 hover:border-gold-500/30 hover:text-stage-50'
                 }`}
               >
                 <span className="flex items-center gap-1.5">
-                  <span aria-hidden="true">{repertoireData[genre].icon}</span>
-                  {repertoireData[genre].label}
+                  <span aria-hidden="true">{genre.icon}</span>
+                  {genre.label}
                 </span>
               </button>
             ))}
@@ -160,15 +121,15 @@ export default function Repertoire() {
             id={`panel-${activeGenre}`}
             role="tabpanel"
             aria-labelledby={`tab-${activeGenre}`}
-            className={`card-stage ${currentGenre.bgColor} overflow-hidden`}
+            className={`card-stage ${currentGenre?.bgColor || 'bg-stage-800/50 border-stage-700/50'} overflow-hidden`}
           >
             <div className="p-4 lg:p-6 border-b border-stage-700/50">
               <div className="flex items-center gap-3">
-                <div className={`w-9 h-9 lg:w-10 lg:h-10 rounded-xl flex items-center justify-center text-lg lg:text-xl bg-gradient-to-br ${currentGenre.color}`} aria-hidden="true">
-                  {currentGenre.icon}
+                <div className={`w-9 h-9 lg:w-10 lg:h-10 rounded-xl flex items-center justify-center text-lg lg:text-xl bg-gradient-to-br ${currentGenre?.color || 'from-gray-500 to-gray-600'}`} aria-hidden="true">
+                  {currentGenre?.icon || '🎵'}
                 </div>
                 <div>
-                  <h3 className="font-display text-lg lg:text-xl font-bold text-stage-50">{currentGenre.label}</h3>
+                  <h3 className="font-display text-lg lg:text-xl font-bold text-stage-50">{currentGenre?.label || 'Repertório'}</h3>
                   <p className="text-xs lg:text-sm text-stage-500">{filteredSongs.length} músicas disponíveis</p>
                 </div>
               </div>
@@ -220,10 +181,10 @@ export default function Repertoire() {
               )}
             </div>
 
-            {searchTerm && filteredSongs.length < currentGenre.songs.length && (
+            {searchTerm && filteredSongs.length < (currentGenre?.songs.length || 0) && (
               <div className="p-3 lg:p-4 text-center border-t border-stage-700/30">
                 <p className="text-xs lg:text-sm text-stage-500">
-                  Mostrando {filteredSongs.length} de {currentGenre.songs.length} músicas
+                  Mostrando {filteredSongs.length} de {currentGenre?.songs.length || 0} músicas
                 </p>
               </div>
             )}

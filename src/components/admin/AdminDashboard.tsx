@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   getSiteData,
   getSiteDataSync,
@@ -15,8 +15,34 @@ import {
   uploadMediaFile,
   deleteMediaFile,
   getSyncStatus,
+  isLegacyRelativeUrl,
 } from './AdminStorage';
-import type { SiteData } from './AdminTypes';
+import type { SiteData, EventItem } from './AdminTypes';
+
+// Deep equality comparison (ignores updatedAt)
+function deepEqual(a: unknown, b: unknown, path = ''): boolean {
+  if (a === b) return true;
+  if (a === null || b === null) return a === b;
+  if (a === undefined || b === undefined) return a === b;
+  if (path.endsWith('.updatedAt') || path === 'updatedAt') return true;
+  if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
+  if (a instanceof Date && typeof b === 'string') return a.toISOString() === b;
+  if (typeof a === 'string' && b instanceof Date) return a === b.toISOString();
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false;
+    return a.every((item, index) => deepEqual(item, b[index], `${path}[${index}]`));
+  }
+  if (typeof a === 'object' && typeof b === 'object') {
+    const keysA = Object.keys(a as Record<string, unknown>).filter(k => k !== 'updatedAt');
+    const keysB = Object.keys(b as Record<string, unknown>).filter(k => k !== 'updatedAt');
+    if (keysA.length !== keysB.length) return false;
+    const sortedKeys = keysA.sort();
+    return sortedKeys.every(key =>
+      deepEqual((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], path ? `${path}.${key}` : key)
+    );
+  }
+  return false;
+}
 
 // ============ UI COMPONENTS ============
 
@@ -187,40 +213,57 @@ function ImageUpload({ value, onChange, preview, label = 'Imagem', folder = 'her
 }) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(preview || value || null);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+
+  // Check if current value is a legacy relative URL (e.g., /gallery-1.jpg)
+  const isLegacyUrl = value && isLegacyRelativeUrl(value);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    setUploadError(null);
+    setUploadProgress(0);
+
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      alert('Por favor, selecione um arquivo de imagem');
+      setUploadError('Por favor, selecione um arquivo de imagem (JPG, PNG, WebP, GIF)');
       return;
     }
 
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      alert('Arquivo muito grande. Máximo 5MB');
+      setUploadError('Arquivo muito grande. Máximo 5MB');
       return;
     }
 
     setIsUploading(true);
+    let progressInterval: ReturnType<typeof setInterval> | null = null;
     try {
-      // Show preview immediately
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const dataUrl = event.target?.result as string;
-        setPreviewUrl(dataUrl);
-      };
-      reader.readAsDataURL(file);
+      // Simulate progress for better UX (Supabase doesn't provide progress events)
+      progressInterval = setInterval(() => {
+        setUploadProgress(prev => prev !== null && prev < 90 ? prev + 10 : prev);
+      }, 200);
 
-      // Upload to Supabase (or fallback to base64)
+      // Upload to Supabase Storage - returns public URL (NOT base64)
       const url = await uploadMediaFile(file, folder);
+
+      if (progressInterval) clearInterval(progressInterval);
+      setUploadProgress(100);
+
       onChange(url);
       setPreviewUrl(url);
+      console.log('[ImageUpload] ✅ Upload successful, URL:', url);
+
+      // Reset progress after brief delay
+      setTimeout(() => setUploadProgress(null), 500);
     } catch (error) {
-      console.error('Upload error:', error);
-      alert('Erro ao fazer upload da imagem');
+      if (progressInterval) clearInterval(progressInterval);
+      setUploadProgress(null);
+      const err = error as Error;
+      console.error('[ImageUpload] ❌ Upload error:', err);
+      setUploadError(err.message || 'Erro ao fazer upload da imagem. Verifique o console.');
     } finally {
       setIsUploading(false);
     }
@@ -232,7 +275,8 @@ function ImageUpload({ value, onChange, preview, label = 'Imagem', folder = 'her
   };
 
   const clearImage = async () => {
-    if (value && value.startsWith('http')) {
+    // Only delete from Supabase if it's a full HTTP URL (not legacy relative path)
+    if (value && value.startsWith('http') && !isLegacyUrl) {
       await deleteMediaFile(value);
     }
     onChange('');
@@ -242,7 +286,17 @@ function ImageUpload({ value, onChange, preview, label = 'Imagem', folder = 'her
   return (
     <div className="space-y-3">
       <div className="grid sm:grid-cols-2 gap-3">
-        <InputField label={`${label} (Upload)`} helpText={isUploading ? 'Enviando...' : 'Máx 5MB • JPG, PNG, WebP'}>
+        <InputField
+          label={`${label} (Upload)`}
+          helpText={
+            isUploading && uploadProgress !== null
+              ? `Enviando... ${uploadProgress}%`
+              : isUploading
+                ? 'Enviando...'
+                : uploadError || 'Máx 5MB • JPG, PNG, WebP'
+          }
+          error={uploadError || undefined}
+        >
           <input
             type="file"
             accept="image/*"
@@ -250,11 +304,31 @@ function ImageUpload({ value, onChange, preview, label = 'Imagem', folder = 'her
             disabled={isUploading}
             className="input-field file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gold-500/10 file:text-gold-500 hover:file:bg-gold-500/20 disabled:opacity-50"
           />
+          {isUploading && uploadProgress !== null && (
+            <div className="mt-2 h-1.5 bg-stage-800 rounded-full overflow-hidden" role="progressbar" aria-valuenow={uploadProgress} aria-valuemin={0} aria-valuemax={100}>
+              <div
+                className="h-full bg-gold-500 transition-all duration-200 ease-out"
+                style={{ width: `${uploadProgress}%` }}
+              />
+            </div>
+          )}
         </InputField>
-        <InputField label={`${label} (URL)`} helpText="Ou cole uma URL direta">
+        <InputField
+          label={`${label} (URL)`}
+          helpText={isLegacyUrl ? '⚠️ URL relativa legada detectada - substitua por upload ou URL absoluta' : 'Ou cole uma URL direta (https://...)'}
+        >
           <TextInput value={value} onChange={(v) => handleUrlChange(v)} placeholder="https://exemplo.com/imagem.jpg" disabled={isUploading} />
         </InputField>
       </div>
+
+      {isLegacyUrl && (
+        <p className="text-xs text-amber-400 flex items-center gap-1">
+          <svg className="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          URL relativa legada detectada: <code className="text-amber-300 bg-stage-800/50 px-1.5 py-0.5 rounded">{value}</code>. Faça upload de uma nova imagem ou insira uma URL absoluta (https://...).
+        </p>
+      )}
 
       {previewUrl && (
         <div className="relative max-w-xs mx-auto sm:mx-0">
@@ -360,20 +434,62 @@ export default function AdminDashboard() {
   const [siteData, setSiteDataState] = useState<SiteData>(() => getSiteDataSync());
   const [activeTab, setActiveTab] = useState('hero');
   const [isSaving, setIsSaving] = useState(false);
+  const [saveProgress, setSaveProgress] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [passwordForm, setPasswordForm] = useState({ current: '', new: '', confirm: '' });
   const [syncStatus, setSyncStatus] = useState({ supabase: false, localStorage: true });
+  const lastKnownUpdatedAt = useRef<string | null>(null);
+  // Ref to always have the latest siteData (avoids stale closure in handleSave)
+  const siteDataRef = useRef(siteData);
+  // Update ref after render to avoid "refs during render" warning
+  useEffect(() => { siteDataRef.current = siteData; }, [siteData]);
 
-  // Load initial data from Supabase (async)
+// Initialize the ref from localStorage on mount
+useEffect(() => {
+  try {
+    const stored = localStorage.getItem('rogerinho-site-data');
+    if (stored) {
+      const parsed = JSON.parse(stored) as { updatedAt?: string };
+      lastKnownUpdatedAt.current = parsed.updatedAt || null;
+      console.log('[AdminDashboard] Initialized lastKnownUpdatedAt from localStorage:', lastKnownUpdatedAt.current);
+    }
+  } catch (e) {
+    console.error('[AdminDashboard] Error reading localStorage for updatedAt:', e);
+  }
+}, []);
+
+  // Load initial data from Supabase (async) - ONLY if newer than local
   useEffect(() => {
     let mounted = true;
     getSiteData().then(data => {
       if (mounted) {
-        setSiteDataState(data);
+        const currentUpdatedAt = lastKnownUpdatedAt.current;
+        const fetchedUpdatedAt = data.updatedAt;
+
+        console.log('[AdminDashboard] 📊 Initial load comparison:', {
+          fetchedUpdatedAt,
+          currentUpdatedAt,
+          isNewer: currentUpdatedAt ? fetchedUpdatedAt > currentUpdatedAt : 'N/A (first load)',
+          isDifferent: !deepEqual(data, siteData)
+        });
+
+        // Only update if fetched data is newer OR different
+        const shouldUpdate = !currentUpdatedAt ||
+          fetchedUpdatedAt > currentUpdatedAt ||
+          !deepEqual(data, siteData);
+
+        if (shouldUpdate) {
+          console.log('[AdminDashboard] ✅ Updating state with Supabase data');
+          lastKnownUpdatedAt.current = fetchedUpdatedAt;
+          setSiteDataState(data);
+        } else {
+          console.log('[AdminDashboard] ⏭️ Keeping local data - Supabase data is not newer');
+        }
         setIsLoading(false);
       }
-    }).catch(() => {
+    }).catch((e) => {
+      console.error('[AdminDashboard] ❌ Initial Supabase fetch failed:', e);
       if (mounted) setIsLoading(false);
     });
     return () => { mounted = false; };
@@ -381,8 +497,11 @@ export default function AdminDashboard() {
 
   // Listen for external updates
   useEffect(() => {
-    const handleUpdate = (e: CustomEvent) => {
-      setSiteDataState(e.detail);
+    const handleUpdate = (e: CustomEvent<SiteData>) => {
+      const newData = e.detail;
+      console.log('[AdminDashboard] 📥 Recebido site-data-updated, updatedAt:', newData.updatedAt);
+      lastKnownUpdatedAt.current = newData.updatedAt;
+      setSiteDataState(newData);
     };
     window.addEventListener('site-data-updated', handleUpdate as EventListener);
     return () => window.removeEventListener('site-data-updated', handleUpdate as EventListener);
@@ -393,14 +512,121 @@ export default function AdminDashboard() {
     setSyncStatus(getSyncStatus());
   }, []);
 
+  // Helper function to parse date from multiple formats and convert to YYYY-MM-DD
+  const parseDateToISO = (dateStr: string): string | null => {
+    if (!dateStr) return null;
+
+    // Already in YYYY-MM-DD format
+    const isoRegex = /^\d{4}-\d{2}-\d{2}$/;
+    if (isoRegex.test(dateStr)) {
+      return dateStr;
+    }
+
+    // Try DD/MM/YYYY or DD-MM-YYYY
+    const dmyRegex = /^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/;
+    const dmyMatch = dateStr.match(dmyRegex);
+    if (dmyMatch) {
+      const day = dmyMatch[1].padStart(2, '0');
+      const month = dmyMatch[2].padStart(2, '0');
+      const year = dmyMatch[3];
+      return `${year}-${month}-${day}`;
+    }
+
+    console.warn('[AdminDashboard] ⚠️ Formato de data não reconhecido:', dateStr);
+    return null;
+  };
+
   const handleSave = async () => {
     setIsSaving(true);
+    setSaveProgress('Preparando dados...');
     try {
-      const updatedData = { ...siteData, updatedAt: new Date().toISOString() };
+      // Sync hero.nextEvent to events.events (append to agenda as history)
+      // Use siteDataRef.current to avoid stale closure - always get latest state
+      const currentSiteData = siteDataRef.current;
+      let updatedData = { ...currentSiteData, updatedAt: new Date().toISOString() };
+
+      // If hero.nextEvent is enabled and has a title, append to agenda (with default date if missing)
+      if (updatedData.hero?.nextEvent?.enabled && updatedData.hero.nextEvent.title) {
+        const nextEvent = updatedData.hero.nextEvent;
+
+        // Parse date from multiple formats - fallback to TODAY if missing/invalid
+        const todayISO = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+        const parsedDate = parseDateToISO(nextEvent.date) || todayISO;
+
+        if (!nextEvent.date) {
+          console.log('[AdminDashboard] ℹ️ Data vazia no banner, usando data de hoje:', todayISO);
+        } else if (!parseDateToISO(nextEvent.date)) {
+          console.warn('[AdminDashboard] ⚠️ Data inválida no banner, usando data de hoje:', nextEvent.date, '→', todayISO);
+        }
+
+        // Create an EventItem from NextEventConfig - ALL fields mapped with safe defaults
+        const eventItem: EventItem = {
+          id: `evt-${Date.now()}`,
+          title: nextEvent.title,
+          date: parsedDate,                    // Always valid YYYY-MM-DD
+          time: nextEvent.time || '20:00',     // Default 20:00
+          venue: nextEvent.venue || '',        // Empty string if missing
+          city: nextEvent.city || '',          // Empty string if missing
+          type: nextEvent.type || 'Show Ao Vivo',
+          genre: 'Sertanejo / Pagode / Samba / MPB',
+          status: 'Confirmado',
+          statusColor: 'text-green-500 bg-green-500/10 border-green-500/20',
+          featured: true,
+          notes: 'Adicionado automaticamente do banner do próximo evento',
+          ctaText: nextEvent.ctaText,
+          ctaHref: nextEvent.ctaHref,
+        };
+
+        console.log('[AdminDashboard] 📋 Mapeamento do banner para agenda:', {
+          title: eventItem.title,
+          date: eventItem.date,
+          time: eventItem.time,
+          venue: eventItem.venue,
+          city: eventItem.city,
+          type: eventItem.type,
+        });
+
+        // Check if this event already exists in the agenda (by date + title + venue)
+        const existingEvents = updatedData.events?.events || [];
+        const isDuplicate = existingEvents.some(
+          (e) => e.date === eventItem.date && e.title === eventItem.title && e.venue === eventItem.venue
+        );
+
+        if (!isDuplicate) {
+          // Append to events array (agenda works as history - append only)
+          updatedData.events = {
+            ...updatedData.events,
+            events: [...existingEvents, eventItem],
+          };
+          console.log('[AdminDashboard] ✅ Evento do banner adicionado à agenda:', eventItem);
+        } else {
+          console.log('[AdminDashboard] ⏭️ Evento já existe na agenda, não duplicando');
+        }
+      }
+
+      console.log('[AdminDashboard] handleSave - data being saved:', {
+        galleryPhotosCount: updatedData.gallery?.photos?.length,
+        galleryPhotosIds: updatedData.gallery?.photos?.map(p => p.id),
+        galleryVideosCount: updatedData.gallery?.videos?.length,
+        siteDataGalleryPhotosCount: currentSiteData.gallery?.photos?.length,
+        eventsCount: updatedData.events?.events?.length,
+      });
+
+      setSaveProgress('Enviando para Supabase...');
       await setSiteData(updatedData);
+
+      setSaveProgress('Verificando gravação...');
+      // Small delay to let verification complete
+      await new Promise(r => setTimeout(r, 200));
+
+      setSaveProgress('Atualizando interface...');
       setSiteDataState(updatedData);
+
+      setSaveProgress('Salvo com sucesso!');
+      setTimeout(() => setSaveProgress(null), 2000);
     } catch (error) {
       console.error('Save error:', error);
+      setSaveProgress(null);
       alert('Erro ao salvar. Verifique o console para detalhes.');
     }
     setIsSaving(false);
@@ -475,42 +701,55 @@ export default function AdminDashboard() {
     <AdminLayout title="Painel Administrativo" subtitle="Gerencie todo o conteúdo do site" onLogout={logout} activeTab={activeTab} setActiveTab={setActiveTab}>
       {/* Hero Tab */}
       {activeTab === 'hero' && (
-        <HeroTab data={siteData.hero} onChange={(data) => setSiteDataState({ ...siteData, hero: data })} />
+        <HeroTab data={siteData.hero} onChange={(data) => setSiteDataState(prev => ({ ...prev, hero: data }))} />
       )}
 
       {/* About Tab */}
       {activeTab === 'about' && (
-        <AboutTab data={siteData.about} onChange={(data) => setSiteDataState({ ...siteData, about: data })} />
+        <AboutTab data={siteData.about} onChange={(data) => setSiteDataState(prev => ({ ...prev, about: data }))} />
       )}
 
       {/* Repertoire Tab */}
       {activeTab === 'repertoire' && (
-        <RepertoireTab data={siteData.repertoire} onChange={(data) => setSiteDataState({ ...siteData, repertoire: data })} />
+        <RepertoireTab data={siteData.repertoire} onChange={(data) => setSiteDataState(prev => ({ ...prev, repertoire: data }))} />
       )}
 
       {/* Gallery Tab */}
       {activeTab === 'gallery' && (
-        <GalleryTab data={siteData.gallery} onChange={(data) => setSiteDataState({ ...siteData, gallery: data })} />
+        <GalleryTab
+          data={siteData.gallery}
+          onChange={(galleryData) => {
+            console.log('[AdminDashboard] GalleryTab onChange received:', {
+              title: galleryData.title,
+              subtitle: galleryData.subtitle,
+              videosCount: galleryData.videos?.length,
+              photosCount: galleryData.photos?.length,
+              photosIds: galleryData.photos?.map(p => p.id),
+              currentSiteDataPhotosCount: siteData.gallery?.photos?.length,
+            });
+            setSiteDataState(prev => ({ ...prev, gallery: galleryData }));
+          }}
+        />
       )}
 
       {/* Events Tab */}
       {activeTab === 'events' && (
-        <EventsTab data={siteData.events} onChange={(data) => setSiteDataState({ ...siteData, events: data })} />
+        <EventsTab data={siteData.events} onChange={(data) => setSiteDataState(prev => ({ ...prev, events: data }))} />
       )}
 
       {/* Testimonials Tab */}
       {activeTab === 'testimonials' && (
-        <TestimonialsTab data={siteData.testimonials} onChange={(data) => setSiteDataState({ ...siteData, testimonials: data })} />
+        <TestimonialsTab data={siteData.testimonials} onChange={(data) => setSiteDataState(prev => ({ ...prev, testimonials: data }))} />
       )}
 
       {/* WhatsApp Tab */}
       {activeTab === 'whatsapp' && (
-        <WhatsAppTab data={siteData.whatsapp} onChange={(data) => setSiteDataState({ ...siteData, whatsapp: data })} />
+        <WhatsAppTab data={siteData.whatsapp} onChange={(data) => setSiteDataState(prev => ({ ...prev, whatsapp: data }))} />
       )}
 
       {/* Footer Tab */}
       {activeTab === 'footer' && (
-        <FooterTab data={siteData.footer} onChange={(data) => setSiteDataState({ ...siteData, footer: data })} />
+        <FooterTab data={siteData.footer} onChange={(data) => setSiteDataState(prev => ({ ...prev, footer: data }))} />
       )}
 
       {/* Settings Tab */}
@@ -554,11 +793,20 @@ export default function AdminDashboard() {
                   Carregando...
                 </span>
               )}
+              {isSaving && saveProgress && (
+                <span className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-gold-500/20 border border-gold-500/30 text-gold-400">
+                  <svg className="w-3 h-3 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  {saveProgress}
+                </span>
+              )}
             </div>
           </div>
           <div className="flex items-center gap-3">
             <button onClick={handleSave} disabled={isSaving || isLoading} className="btn-primary py-3 px-8">
-              {isSaving ? 'Salvando...' : isLoading ? 'Carregando...' : 'Salvar Todas as Alterações'}
+              {isSaving ? (saveProgress || 'Salvando...') : isLoading ? 'Carregando...' : 'Salvar Todas as Alterações'}
             </button>
           </div>
         </div>
@@ -570,7 +818,7 @@ export default function AdminDashboard() {
 // ============ TAB COMPONENTS ============
 
 function HeroTab({ data, onChange }: { data: SiteData['hero']; onChange: (data: SiteData['hero']) => void }) {
-  const [stats, setStats] = useState(data.stats);
+  const [stats, setStats] = useState(data.stats || []);
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -644,21 +892,46 @@ function HeroTab({ data, onChange }: { data: SiteData['hero']; onChange: (data: 
         <h2 className="font-display text-xl font-bold text-stage-50 mb-6">Banner do Próximo Evento (Hero)</h2>
         <div className="space-y-4">
           <InputField label="Ativar Banner do Próximo Evento">
-            <label className="flex items-center gap-3 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={data.nextEvent?.enabled || false}
-                onChange={(e) => onChange({
-                  ...data,
-                  nextEvent: {
-                    ...(data.nextEvent || { enabled: false, title: '', date: '', time: '', venue: '', city: '', type: '', ctaText: '', ctaHref: '' }),
-                    enabled: e.target.checked
-                  }
-                })}
-                className="w-4 h-4 rounded border-stage-700 text-gold-500 focus:ring-gold-500"
-              />
-              <span className="text-stage-300 font-medium">Exibir banner do próximo evento na capa do site</span>
-            </label>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+              <label className="flex items-center gap-3 cursor-pointer flex-1">
+                <input
+                  type="checkbox"
+                  checked={data.nextEvent?.enabled || false}
+                  onChange={(e) => onChange({
+                    ...data,
+                    nextEvent: {
+                      ...(data.nextEvent || { enabled: false, title: '', date: '', time: '', venue: '', city: '', type: '', ctaText: '', ctaHref: '' }),
+                      enabled: e.target.checked
+                    }
+                  })}
+                  className="w-4 h-4 rounded border-stage-700 text-gold-500 focus:ring-gold-500"
+                />
+                <span className="text-stage-300 font-medium">Exibir banner do próximo evento na capa do site</span>
+              </label>
+              {data.nextEvent?.enabled && (
+                <button
+                  type="button"
+                  onClick={() => onChange({
+                    ...data,
+                    nextEvent: {
+                      enabled: false,
+                      title: '',
+                      date: '',
+                      time: '',
+                      venue: '',
+                      city: '',
+                      type: '',
+                      ctaText: '',
+                      ctaHref: '',
+                    }
+                  })}
+                  className="btn-danger text-sm whitespace-nowrap"
+                  title="Remove o evento do banner principal sem apagar o histórico da agenda"
+                >
+                  🗑️ Limpar Banner
+                </button>
+              )}
+            </div>
           </InputField>
 
           {data.nextEvent?.enabled && (
@@ -767,8 +1040,8 @@ function HeroTab({ data, onChange }: { data: SiteData['hero']; onChange: (data: 
 }
 
 function AboutTab({ data, onChange }: { data: SiteData['about']; onChange: (data: SiteData['about']) => void }) {
-  const [highlights, setHighlights] = useState(data.highlights);
-  const [journey, setJourney] = useState(data.journey);
+  const [highlights, setHighlights] = useState(data.highlights || []);
+  const [journey, setJourney] = useState(data.journey || []);
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -867,7 +1140,7 @@ function AboutTab({ data, onChange }: { data: SiteData['about']; onChange: (data
 }
 
 function RepertoireTab({ data, onChange }: { data: SiteData['repertoire']; onChange: (data: SiteData['repertoire']) => void }) {
-  const [genres, setGenres] = useState(data.genres);
+  const [genres, setGenres] = useState(data.genres || []);
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -923,8 +1196,8 @@ function RepertoireTab({ data, onChange }: { data: SiteData['repertoire']; onCha
                 </InputField>
               </div>
               <div className="border-t border-stage-700/30 pt-4">
-                <h4 className="font-medium text-stage-400 mb-3">Músicas ({genre.songs.length})</h4>
-                <SongList songs={genre.songs} onChange={(songs) => {
+                <h4 className="font-medium text-stage-400 mb-3">Músicas ({(genre.songs || []).length})</h4>
+                <SongList songs={genre.songs || []} onChange={(songs) => {
                   const newG = [...genres];
                   newG[index] = { ...genre, songs };
                   setGenres(newG);
@@ -942,12 +1215,13 @@ function RepertoireTab({ data, onChange }: { data: SiteData['repertoire']; onCha
 }
 
 function SongList({ songs, onChange }: { songs: string[]; onChange: (songs: string[]) => void }) {
+  const safeSongs = songs || [];
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editValue, setEditValue] = useState('');
 
   const startEdit = (index: number) => {
     setEditingIndex(index);
-    setEditValue(songs[index]);
+    setEditValue(safeSongs[index]);
   };
 
   const saveEdit = () => {
@@ -965,7 +1239,7 @@ function SongList({ songs, onChange }: { songs: string[]; onChange: (songs: stri
 
   return (
     <div className="space-y-2">
-      {songs.map((song, index) => (
+      {safeSongs.map((song, index) => (
         <div key={index} className="flex items-center gap-2">
           <span className="w-8 text-center text-stage-500">{index + 1}.</span>
           {editingIndex === index ? (
@@ -989,14 +1263,14 @@ function SongList({ songs, onChange }: { songs: string[]; onChange: (songs: stri
           ) : (
             <>
               <span className="flex-1 text-stage-300 cursor-pointer hover:text-gold-500" onClick={() => startEdit(index)}>{song}</span>
-              <button onClick={() => onChange(songs.filter((_, i) => i !== index))} className="p-2 text-red-500 hover:bg-red-500/10 rounded" aria-label="Excluir música">
+              <button onClick={() => onChange(safeSongs.filter((_, i) => i !== index))} className="p-2 text-red-500 hover:bg-red-500/10 rounded" aria-label="Excluir música">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
               </button>
             </>
           )}
         </div>
       ))}
-      <button onClick={() => onChange([...songs, 'Nova música - Artista'])} className="btn-secondary text-sm w-full sm:w-auto">
+      <button onClick={() => onChange([...safeSongs, 'Nova música - Artista'])} className="btn-secondary text-sm w-full sm:w-auto">
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
         Adicionar Música
       </button>
@@ -1005,8 +1279,63 @@ function SongList({ songs, onChange }: { songs: string[]; onChange: (songs: stri
 }
 
 function GalleryTab({ data, onChange }: { data: SiteData['gallery']; onChange: (data: SiteData['gallery']) => void }) {
-  const [videos, setVideos] = useState(data.videos);
-  const [photos, setPhotos] = useState(data.photos);
+  const [videos, setVideos] = useState(data.videos || []);
+  const [photos, setPhotos] = useState(data.photos || []);
+
+  // Refs to always have latest state for sync (avoids stale closures)
+  const videosRef = useRef(videos);
+  const photosRef = useRef(photos);
+  videosRef.current = videos;
+  photosRef.current = photos;
+
+  // Sync to parent using refs for latest state - always sends complete gallery
+  const syncToParent = useCallback((partial: Partial<SiteData['gallery']>) => {
+    const payload = {
+      title: partial.title ?? data.title,
+      subtitle: partial.subtitle ?? data.subtitle,
+      videos: partial.videos ?? videosRef.current,
+      photos: partial.photos ?? photosRef.current,
+    };
+    console.log('[GalleryTab] syncToParent payload:', {
+      title: payload.title,
+      subtitle: payload.subtitle,
+      videosCount: payload.videos.length,
+      photosCount: payload.photos.length,
+      photosIds: payload.photos.map(p => p.id),
+      partialPhotosCount: partial.photos?.length,
+      photosRefCount: photosRef.current.length,
+    });
+    onChange(payload);
+  }, [data, onChange]);
+
+  // Sync videos to parent - accepts either new array or updater function
+  const handleVideosChange = useCallback((updater: typeof videos | ((prev: typeof videos) => typeof videos)) => {
+    setVideos(prev => {
+      const newVideos = typeof updater === 'function' ? updater(prev) : updater;
+      console.log('[GalleryTab] handleVideosChange:', { prevCount: prev.length, newCount: newVideos.length, newIds: newVideos.map(v => v.id) });
+      syncToParent({ videos: newVideos });
+      return newVideos;
+    });
+  }, [syncToParent]);
+
+  // Sync photos to parent - accepts either new array or updater function
+  const handlePhotosChange = useCallback((updater: typeof photos | ((prev: typeof photos) => typeof photos)) => {
+    setPhotos(prev => {
+      const newPhotos = typeof updater === 'function' ? updater(prev) : updater;
+      console.log('[GalleryTab] handlePhotosChange:', { prevCount: prev.length, newCount: newPhotos.length, newIds: newPhotos.map(p => p.id), updaterIsFn: typeof updater === 'function' });
+      syncToParent({ photos: newPhotos });
+      return newPhotos;
+    });
+  }, [syncToParent]);
+
+  // Sync title/subtitle using refs for latest videos/photos
+  const handleTitleChange = useCallback((title: string) => {
+    syncToParent({ title });
+  }, [syncToParent]);
+
+  const handleSubtitleChange = useCallback((subtitle: string) => {
+    syncToParent({ subtitle });
+  }, [syncToParent]);
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -1014,10 +1343,10 @@ function GalleryTab({ data, onChange }: { data: SiteData['gallery']; onChange: (
         <h2 className="font-display text-xl font-bold text-stage-50 mb-6">Configurações Gerais</h2>
         <div className="space-y-4">
           <InputField label="Título da Seção" required>
-            <TextInput value={data.title} onChange={(v) => onChange({ ...data, title: v })} />
+            <TextInput value={data.title} onChange={handleTitleChange} />
           </InputField>
           <InputField label="Subtítulo" required>
-            <TextInput value={data.subtitle} onChange={(v) => onChange({ ...data, subtitle: v })} />
+            <TextInput value={data.subtitle} onChange={handleSubtitleChange} />
           </InputField>
         </div>
       </section>
@@ -1026,89 +1355,92 @@ function GalleryTab({ data, onChange }: { data: SiteData['gallery']; onChange: (
         <h2 className="font-display text-xl font-bold text-stage-50 mb-6">Vídeos do YouTube</h2>
         <SortableList
           items={videos}
-          onChange={setVideos}
+          onChange={handleVideosChange}
           addButtonLabel="Adicionar Vídeo"
-          onAdd={() => setVideos([...videos, { id: `vid-${Date.now()}`, youtubeId: '', title: '', thumbnail: '' }])}
+          onAdd={() => handleVideosChange(prev => [...prev, { id: `vid-${Date.now()}`, youtubeId: '', title: '', thumbnail: '' }])}
           renderItem={(video, index, _moveUp, _moveDown, _onDelete) => (
             <div className="grid sm:grid-cols-3 gap-3">
               <InputField label="ID do YouTube" className="sm:col-span-1">
-                <TextInput value={video.youtubeId} onChange={(v) => {
-                  const newV = [...videos];
-                  newV[index] = { ...video, youtubeId: v };
-                  setVideos(newV);
-                }} placeholder="dQw4w9WgXcQ" helpText="Apenas o ID: youtube.com/watch?v=ID" />
+                <TextInput value={video.youtubeId} onChange={(v) => handleVideosChange(prev => {
+                  const newV = [...prev];
+                  newV[index] = { ...newV[index], youtubeId: v };
+                  return newV;
+                })} placeholder="dQw4w9WgXcQ" helpText="Apenas o ID: youtube.com/watch?v=ID" />
               </InputField>
               <InputField label="Título" className="sm:col-span-1">
-                <TextInput value={video.title} onChange={(v) => {
-                  const newV = [...videos];
-                  newV[index] = { ...video, title: v };
-                  setVideos(newV);
-                }} />
+                <TextInput value={video.title} onChange={(v) => handleVideosChange(prev => {
+                  const newV = [...prev];
+                  newV[index] = { ...newV[index], title: v };
+                  return newV;
+                })} />
               </InputField>
               <InputField label="Thumbnail (opcional)" className="sm:col-span-1">
-                <TextInput value={video.thumbnail || ''} onChange={(v) => {
-                  const newV = [...videos];
-                  newV[index] = { ...video, thumbnail: v };
-                  setVideos(newV);
-                }} placeholder="URL da thumbnail" />
+                <TextInput value={video.thumbnail || ''} onChange={(v) => handleVideosChange(prev => {
+                  const newV = [...prev];
+                  newV[index] = { ...newV[index], thumbnail: v };
+                  return newV;
+                })} placeholder="URL da thumbnail" />
               </InputField>
             </div>
           )}
         />
-        <div className="pt-4 border-t border-stage-700/30 flex justify-end">
-          <button onClick={() => onChange({ ...data, videos })} className="btn-secondary">Aplicar Vídeos</button>
-        </div>
       </section>
 
       <section className="card-stage p-6">
         <h2 className="font-display text-xl font-bold text-stage-50 mb-6">Fotos da Galeria</h2>
         <SortableList
           items={photos}
-          onChange={setPhotos}
+          onChange={handlePhotosChange}
           addButtonLabel="Adicionar Foto"
-          onAdd={() => setPhotos([...photos, { id: `ph-${Date.now()}`, src: '', alt: '', caption: '' }])}
+          onAdd={() => handlePhotosChange(prev => [...prev, { id: `ph-${Date.now()}`, src: '', alt: '', caption: '' }])}
           renderItem={(photo, index, _moveUp, _moveDown, _onDelete) => (
             <div className="space-y-3">
               <ImageUpload
                 value={photo.src}
-                onChange={(v) => {
-                  const newP = [...photos];
-                  newP[index] = { ...photo, src: v };
-                  setPhotos(newP);
-                }}
+                onChange={(v) => handlePhotosChange(prev => {
+                  const newP = [...prev];
+                  newP[index] = { ...newP[index], src: v };
+                  return newP;
+                })}
                 preview={photo.src}
                 label="Foto"
                 folder="gallery"
               />
               <div className="grid sm:grid-cols-2 gap-3">
                 <InputField label="Texto Alternativo (alt)">
-                  <TextInput value={photo.alt} onChange={(v) => {
-                    const newP = [...photos];
-                    newP[index] = { ...photo, alt: v };
-                    setPhotos(newP);
-                  }} placeholder="Descrição da imagem" />
+                  <TextInput value={photo.alt} onChange={(v) => handlePhotosChange(prev => {
+                    const newP = [...prev];
+                    newP[index] = { ...newP[index], alt: v };
+                    return newP;
+                  })} placeholder="Descrição da imagem" />
                 </InputField>
                 <InputField label="Legenda">
-                  <TextInput value={photo.caption || ''} onChange={(v) => {
-                    const newP = [...photos];
-                    newP[index] = { ...photo, caption: v };
-                    setPhotos(newP);
-                  }} placeholder="Legenda opcional" />
+                  <TextInput value={photo.caption || ''} onChange={(v) => handlePhotosChange(prev => {
+                    const newP = [...prev];
+                    newP[index] = { ...newP[index], caption: v };
+                    return newP;
+                  })} placeholder="Legenda opcional" />
                 </InputField>
               </div>
             </div>
           )}
         />
-        <div className="pt-4 border-t border-stage-700/30 flex justify-end">
-          <button onClick={() => onChange({ ...data, photos })} className="btn-secondary">Aplicar Fotos</button>
-        </div>
       </section>
     </div>
   );
 }
 
 function EventsTab({ data, onChange }: { data: SiteData['events']; onChange: (data: SiteData['events']) => void }) {
-  const [events, setEvents] = useState(data.events);
+  // Simple local state for editing - ALWAYS syncs from props when they change
+  const [events, setEvents] = useState<EventItem[]>(data.events || []);
+
+  // Simple, robust sync: whenever parent data.events changes, update local state
+  // No isDirty blocking, no complex logic - parent is the source of truth
+  useEffect(() => {
+    if (data.events) {
+      setEvents(data.events);
+    }
+  }, [data.events]);
 
   const statusOptions = [
     { value: 'Confirmado', label: '✅ Confirmado' },
@@ -1174,7 +1506,7 @@ function EventsTab({ data, onChange }: { data: SiteData['events']; onChange: (da
                   }} placeholder="Show Ao Vivo" />
                 </InputField>
                 <InputField label="Status" className="sm:col-span-1">
-                  <SelectInput value={event.status} onChange={(v) => {
+                  <SelectInput value={event.status || ''} onChange={(v) => {
                     const newE = [...events];
                     newE[index] = { ...event, status: v };
                     setEvents(newE);
@@ -1197,7 +1529,7 @@ function EventsTab({ data, onChange }: { data: SiteData['events']; onChange: (da
                   }} placeholder="Nova Fátima - PR" />
                 </InputField>
                 <InputField label="Gêneros">
-                  <TextInput value={event.genre} onChange={(v) => {
+                  <TextInput value={event.genre || ''} onChange={(v) => {
                     const newE = [...events];
                     newE[index] = { ...event, genre: v };
                     setEvents(newE);
@@ -1206,7 +1538,7 @@ function EventsTab({ data, onChange }: { data: SiteData['events']; onChange: (da
               </div>
               <div className="grid sm:grid-cols-3 gap-3">
                 <InputField label="Cor do Status">
-                  <SelectInput value={event.statusColor} onChange={(v) => {
+                  <SelectInput value={event.statusColor || ''} onChange={(v) => {
                     const newE = [...events];
                     newE[index] = { ...event, statusColor: v };
                     setEvents(newE);
@@ -1247,8 +1579,8 @@ function EventsTab({ data, onChange }: { data: SiteData['events']; onChange: (da
 }
 
 function TestimonialsTab({ data, onChange }: { data: SiteData['testimonials']; onChange: (data: SiteData['testimonials']) => void }) {
-  const [testimonials, setTestimonials] = useState(data.testimonials);
-  const [stats, setStats] = useState(data.stats);
+  const [testimonials, setTestimonials] = useState(data.testimonials || []);
+  const [stats, setStats] = useState(data.stats || []);
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -1365,7 +1697,7 @@ function TestimonialsTab({ data, onChange }: { data: SiteData['testimonials']; o
                 }} placeholder="Avaliação Média" />
               </InputField>
               <InputField label="Ícone/Emoji" className="sm:col-span-1">
-                <TextInput value={stat.icon} onChange={(v) => {
+                <TextInput value={stat.icon || ''} onChange={(v) => {
                   const newS = [...stats];
                   newS[index] = { ...stat, icon: v };
                   setStats(newS);
@@ -1383,7 +1715,7 @@ function TestimonialsTab({ data, onChange }: { data: SiteData['testimonials']; o
 }
 
 function WhatsAppTab({ data, onChange }: { data: SiteData['whatsapp']; onChange: (data: SiteData['whatsapp']) => void }) {
-  const [preFilled, setPreFilled] = useState(data.preFilledMessages);
+  const [preFilled, setPreFilled] = useState(data.preFilledMessages || {});
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -1419,9 +1751,9 @@ function WhatsAppTab({ data, onChange }: { data: SiteData['whatsapp']; onChange:
 }
 
 function FooterTab({ data, onChange }: { data: SiteData['footer']; onChange: (data: SiteData['footer']) => void }) {
-  const [socialLinks, setSocialLinks] = useState(data.socialLinks);
-  const [navLinks, setNavLinks] = useState(data.navigationLinks);
-  const [servicesLinks, setServicesLinks] = useState(data.servicesLinks);
+  const [socialLinks, setSocialLinks] = useState(data.socialLinks || []);
+  const [navLinks, setNavLinks] = useState(data.navigationLinks || {});
+  const [servicesLinks, setServicesLinks] = useState(data.servicesLinks || []);
 
   return (
     <div className="space-y-6 max-w-4xl">

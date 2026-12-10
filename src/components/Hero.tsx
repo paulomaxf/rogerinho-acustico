@@ -17,9 +17,13 @@ interface NextEventData {
 interface HeroProps {
   onWhatsAppClick: () => void;
   nextEvent?: NextEventData;
+  backgroundImage?: string;
 }
 
-export default function Hero({ onWhatsAppClick, nextEvent }: HeroProps) {
+export default function Hero({ onWhatsAppClick, nextEvent, backgroundImage }: HeroProps) {
+  // DEBUG: Log what Hero receives
+  console.log('[Hero.tsx] nextEvent prop recebido:', nextEvent);
+
   const genres = [
     { name: 'MPB', icon: '🎸', color: 'from-emerald-500 to-teal-500' },
     { name: 'Pop Rock', icon: '🎸', color: 'from-purple-500 to-pink-500' },
@@ -233,7 +237,7 @@ export default function Hero({ onWhatsAppClick, nextEvent }: HeroProps) {
                 {/* Main artist photo - Rogerinho Show */}
                 <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-gold-500/30 shadow-stage">
                   <img
-                    src="/rogerio-capa.png"
+                    src={backgroundImage || '/rogerio-capa.png'}
                     alt="Rogerinho Show - Cantor e Intérprete"
                     className="w-full h-full object-cover"
                   />

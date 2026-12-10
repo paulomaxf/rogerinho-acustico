@@ -1,72 +1,97 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { getAdminSession } from '../components/admin/AdminStorage';
+import { getSiteDataSync, setSiteData } from '../components/admin/AdminStorage';
+import type { EventItem, SiteData } from '../components/admin/AdminTypes';
 
-interface Event {
-  id: string;
-  date: string;      // YYYY-MM-DD
-  time: string;      // HH:MM
-  venue: string;     // Local do evento
-  city: string;      // Cidade
-  notes: string;     // Observações
-}
-
-const DEFAULT_EVENT: Event = {
+const DEFAULT_EVENT: EventItem = {
   id: 'default-1',
+  title: 'Show de Fim de Ano',
   date: '2024-12-29',
   time: '20:00',
   venue: 'Aguativa Resort',
   city: 'Nova Fátima - PR',
+  type: 'Show Ao Vivo',
+  genre: 'Sertanejo / Pagode / Samba / MPB',
+  status: 'Confirmado',
+  statusColor: 'text-green-500 bg-green-500/10 border-green-500/20',
+  featured: true,
   notes: 'Show de Fim de Ano - Aguativa Resort com MPB, Pop Rock, Samba, Reggae e Sertanejo',
 };
 
-const STORAGE_KEY = 'rogerinho-show-events';
-
 export default function AdminPanel() {
-  const [events, setEvents] = useState<Event[]>([]);
+  const [events, setEvents] = useState<EventItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const [editingEvent, setEditingEvent] = useState<Event | null>(null);
-  const [formData, setFormData] = useState<Omit<Event, 'id'>>({
+  const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
+  const [formData, setFormData] = useState<Omit<EventItem, 'id'>>({
+    title: '',
     date: '',
     time: '',
     venue: '',
     city: '',
+    type: 'Show Ao Vivo',
+    genre: 'Sertanejo / Pagode / Samba / MPB',
+    status: 'Confirmado',
+    statusColor: 'text-green-500 bg-green-500/10 border-green-500/20',
+    featured: false,
     notes: '',
   });
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
-  // Load events from localStorage on mount
+  // Load events from siteData on mount (syncs with main site data)
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setEvents(parsed);
-        } else {
-          // Initialize with default event if empty
-          setEvents([DEFAULT_EVENT]);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify([DEFAULT_EVENT]));
-        }
-      } catch {
-        // If parsing fails, reset to default
-        setEvents([DEFAULT_EVENT]);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify([DEFAULT_EVENT]));
-      }
+    const siteData = getSiteDataSync();
+    const storedEvents = siteData.events?.events;
+    if (storedEvents && storedEvents.length > 0) {
+      setEvents(storedEvents);
     } else {
-      // First time - initialize with default event
+      // Initialize with default event if empty
       setEvents([DEFAULT_EVENT]);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify([DEFAULT_EVENT]));
+      // Don't auto-save here - wait for explicit user action
     }
   }, []);
 
-  // Save events to localStorage whenever they change
+  // Listen for external updates (from AdminDashboard or other tabs)
+  // This is CRITICAL: without this, AdminPanel has stale state and overwrites Supabase with old data
   useEffect(() => {
-    if (events.length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+    const handleUpdate = (e: CustomEvent<SiteData>) => {
+      const newData = e.detail;
+      const newEvents = newData.events?.events;
+      console.log('[AdminPanel] 📥 Recebido site-data-updated, syncing events:', newEvents?.length || 0);
+      if (newEvents && newEvents.length > 0) {
+        setEvents(newEvents);
+      }
+    };
+    window.addEventListener('site-data-updated', handleUpdate as EventListener);
+    return () => window.removeEventListener('site-data-updated', handleUpdate as EventListener);
+  }, []);
+
+  // Save events to siteData (which persists to localStorage and Supabase)
+  // Uses ALREADY SYNCED local state - does NOT call getSiteDataSync() again (would be stale read!)
+  const saveToSiteData = useCallback(async (newEvents: EventItem[]) => {
+    try {
+      // Build complete SiteData from current local state (which is synced via event listener)
+      // We need to get the full current siteData to preserve all other sections
+      const currentSiteData = getSiteDataSync(); // This is safe here - we're the source of truth for events
+      const updatedData: SiteData = {
+        ...currentSiteData,
+        events: {
+          ...currentSiteData.events,
+          events: newEvents,
+        },
+        updatedAt: new Date().toISOString(),
+      };
+      await setSiteData(updatedData);
+      console.log('[AdminPanel] ✅ Events saved to Supabase, count:', newEvents.length);
+    } catch (error) {
+      console.error('[AdminPanel] ❌ Error saving events to siteData:', error);
+      showToast('Erro ao salvar eventos', 'error');
     }
-  }, [events]);
+  }, []);
+
+  // Save to Supabase ONLY on explicit user actions (form submit, import, delete, reset)
+  // Removed the auto-save useEffect that caused the stale-write loop!
 
   // Keyboard shortcut to toggle panel (Ctrl+Shift+A)
   useEffect(() => {
@@ -97,10 +122,16 @@ export default function AdminPanel() {
   
   const resetForm = () => {
     setFormData({
+      title: '',
       date: '',
       time: '',
       venue: '',
       city: '',
+      type: 'Show Ao Vivo',
+      genre: 'Sertanejo / Pagode / Samba / MPB',
+      status: 'Confirmado',
+      statusColor: 'text-green-500 bg-green-500/10 border-green-500/20',
+      featured: false,
       notes: '',
     });
     setEditingEvent(null);
@@ -116,37 +147,58 @@ export default function AdminPanel() {
 
     if (editingEvent) {
       // Update existing event
-      setEvents(prev => prev.map(ev =>
-        ev.id === editingEvent.id ? { ...ev, ...formData } : ev
-      ));
-      showToast('Evento atualizado com sucesso!', 'success');
+      setEvents(prev => {
+        const updated = prev.map(ev =>
+          ev.id === editingEvent.id ? { ...ev, ...formData } : ev
+        );
+        // Explicit save after state update
+        saveToSiteData(updated);
+        return updated;
+      });
+      showToast('Evento atualizado e salvo!', 'success');
     } else {
       // Add new event
-      const newEvent: Event = {
+      const newEvent: EventItem = {
         ...formData,
         id: `event-${Date.now()}`,
       };
-      setEvents(prev => [...prev, newEvent]);
-      showToast('Evento adicionado com sucesso!', 'success');
+      setEvents(prev => {
+        const updated = [...prev, newEvent];
+        // Explicit save after state update
+        saveToSiteData(updated);
+        return updated;
+      });
+      showToast('Evento adicionado e salvo!', 'success');
     }
     resetForm();
   };
 
-  const handleEdit = (event: Event) => {
+  const handleEdit = (event: EventItem) => {
     setEditingEvent(event);
     setFormData({
+      title: event.title,
       date: event.date,
       time: event.time,
       venue: event.venue,
       city: event.city,
+      type: event.type,
+      genre: event.genre,
+      status: event.status,
+      statusColor: event.statusColor,
+      featured: event.featured,
       notes: event.notes,
     });
   };
 
   const handleDelete = (id: string) => {
     if (window.confirm('Tem certeza que deseja excluir este evento?')) {
-      setEvents(prev => prev.filter(ev => ev.id !== id));
-      showToast('Evento excluído!', 'success');
+      setEvents(prev => {
+        const updated = prev.filter(ev => ev.id !== id);
+        // Explicit save after state update
+        saveToSiteData(updated);
+        return updated;
+      });
+      showToast('Evento excluído e salvo!', 'success');
     }
   };
 
@@ -176,8 +228,13 @@ export default function AdminPanel() {
       try {
         const imported = JSON.parse(event.target?.result as string);
         if (Array.isArray(imported) && imported.every(isValidEvent)) {
-          setEvents(imported);
-          showToast(`${imported.length} eventos importados!`, 'success');
+          setEvents(() => {
+            const updated = imported;
+            // Explicit save after import
+            saveToSiteData(updated);
+            return updated;
+          });
+          showToast(`${imported.length} eventos importados e salvos!`, 'success');
         } else {
           showToast('Formato de arquivo inválido', 'error');
         }
@@ -486,8 +543,13 @@ export default function AdminPanel() {
               <button
                 onClick={() => {
                   if (window.confirm('Restaurar apenas o evento padrão (Aniversário Bar do Luiz Mauro)?')) {
-                    setEvents([DEFAULT_EVENT]);
-                    showToast('Evento padrão restaurado!', 'success');
+                    setEvents(() => {
+                      const updated = [DEFAULT_EVENT];
+                      // Explicit save after restore
+                      saveToSiteData(updated);
+                      return updated;
+                    });
+                    showToast('Evento padrão restaurado e salvo!', 'success');
                   }
                 }}
                 className="px-3 lg:px-4 py-2 rounded-lg bg-stage-800/50 text-stage-300 hover:text-gold-500 hover:bg-gold-500/10 border border-stage-700/50 transition-all text-xs lg:text-sm font-medium flex items-center gap-1.5 lg:gap-2 w-full sm:w-auto justify-center"
@@ -505,7 +567,7 @@ export default function AdminPanel() {
   );
 }
 
-function isValidEvent(obj: unknown): obj is Event {
+function isValidEvent(obj: unknown): obj is EventItem {
   if (!obj || typeof obj !== 'object') return false;
   const e = obj as Record<string, unknown>;
   return (
@@ -514,6 +576,11 @@ function isValidEvent(obj: unknown): obj is Event {
     typeof e.time === 'string' &&
     typeof e.venue === 'string' &&
     typeof e.city === 'string' &&
+    typeof e.type === 'string' &&
+    typeof e.genre === 'string' &&
+    typeof e.status === 'string' &&
+    typeof e.statusColor === 'string' &&
+    typeof e.featured === 'boolean' &&
     typeof e.notes === 'string'
   );
 }

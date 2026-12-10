@@ -2,47 +2,26 @@
 
 import { useState } from 'react';
 import { ScrollReveal } from './ui/ScrollReveal';
+import type { GalleryConfig, PhotoItem, VideoItem } from './admin/AdminTypes';
 
-// Dados da galeria compacta - arquivos locais da pasta rogerinho
-const galleryVideos = [
-  {
-    file: '/gallery/WhatsApp Video 2026-11-30 at 10.00.50.mp4',
-    title: 'Show Ao Vivo',
-    event: 'Evento Recente',
-    date: 'Nov 2026',
-    thumbnail: '/gallery/WhatsApp Image 2026-11-30 at 18.42.22.jpeg'
-  },
-  {
-    file: '/gallery/WhatsApp Video 2026-11-30 at 10.00.50 (1).mp4',
-    title: 'Apresentação',
-    event: 'Evento Recente',
-    date: 'Nov 2026',
-    thumbnail: '/gallery/WhatsApp Image 2026-11-30 at 18.43.51.jpeg'
-  },
-  {
-    file: '/gallery/WhatsApp Video 2026-11-30 at 18.40.15.mp4',
-    title: 'Show Completo',
-    event: 'Evento Recente',
-    date: 'Nov 2026',
-    thumbnail: '/gallery/WhatsApp Image 2026-11-29 at 21.47.45.jpeg'
-  },
-  {
-    file: '/gallery/WhatsApp Video 2026-11-30 at 18.40.29.mp4',
-    title: 'Bastidores',
-    event: 'Evento Recente',
-    date: 'Nov 2026',
-    thumbnail: '/gallery/WhatsApp Image 2026-11-30 at 18.42.22.jpeg'
-  },
+interface CompactGalleryProps {
+  gallery: GalleryConfig;
+}
+
+const DEFAULT_VIDEOS: VideoItem[] = [
+  { id: '1', youtubeId: 'dQw4w9WgXcQ', title: 'Trecho de Show' },
 ];
 
-const galleryPhotos = [
-  { src: '/gallery/WhatsApp Image 2026-11-29 at 21.47.45.jpeg', alt: 'Show com iluminação dourada', category: 'Shows', event: 'Evento Nov 2026' },
-  { src: '/gallery/WhatsApp Image 2026-11-30 at 18.42.22.jpeg', alt: 'Apresentação intimista', category: 'Acústico', event: 'Evento Nov 2026' },
-  { src: '/gallery/WhatsApp Image 2026-11-30 at 18.43.51.jpeg', alt: 'Público no show', category: 'Festivais', event: 'Evento Nov 2026' },
+const DEFAULT_PHOTOS: PhotoItem[] = [
+  { id: '1', src: '/rogerio-capa.png', alt: 'Rogerinho no palco', caption: 'Show ao vivo' },
+  { id: '2', src: '/gallery-1.jpg', alt: 'Rogerinho cantando', caption: 'Evento corporativo' },
 ];
 
-export default function CompactGallery() {
+export default function CompactGallery({ gallery }: CompactGalleryProps) {
   const [selectedMedia, setSelectedMedia] = useState<{ type: 'video' | 'photo'; index: number } | null>(null);
+
+  const videos = gallery.videos && gallery.videos.length > 0 ? gallery.videos : DEFAULT_VIDEOS;
+  const photos = gallery.photos && gallery.photos.length > 0 ? gallery.photos : DEFAULT_PHOTOS;
 
   return (
     <section
@@ -61,7 +40,7 @@ export default function CompactGallery() {
             </ScrollReveal>
             <ScrollReveal delay={100}>
               <h2 id="compact-gallery-title" className="font-display text-xl lg:text-2xl font-bold bg-gradient-to-r from-gold-400 to-gold-600 bg-clip-text text-transparent">
-                Vídeos & Fotos Recentes
+                Vídeos &amp; Fotos Recentes
               </h2>
             </ScrollReveal>
             <ScrollReveal delay={200}>
@@ -92,21 +71,21 @@ export default function CompactGallery() {
         <ScrollReveal delay={300}>
           <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2 -mx-px px-px" role="list" aria-label="Galeria de vídeos e fotos">
             {/* Vídeos */}
-            {galleryVideos.map((video, index) => (
+            {videos.map((video, index) => (
               <CompactGalleryVideoCard
-                key={`video-${index}`}
+                key={`video-${video.id}`}
                 video={video}
                 onClick={() => setSelectedMedia({ type: 'video', index })}
                 style={{ animationDelay: `${index * 30}ms` } as React.CSSProperties}
               />
             ))}
             {/* Fotos */}
-            {galleryPhotos.map((photo, index) => (
+            {photos.map((photo, index) => (
               <CompactGalleryPhotoCard
-                key={`photo-${index}`}
+                key={`photo-${photo.id}`}
                 photo={photo}
                 onClick={() => setSelectedMedia({ type: 'photo', index })}
-                style={{ animationDelay: `${(galleryVideos.length + index) * 30}ms` } as React.CSSProperties}
+                style={{ animationDelay: `${(videos.length + index) * 30}ms` } as React.CSSProperties}
               />
             ))}
           </div>
@@ -119,19 +98,19 @@ export default function CompactGallery() {
               <svg className="w-4 h-4 text-gold-500" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M8 5v14l11-7z" />
               </svg>
-              <span className="text-stage-400 text-xs">4 Vídeos</span>
+              <span className="text-stage-400 text-xs">{videos.length} Vídeos</span>
             </div>
             <div className="flex items-center gap-1.5">
               <svg className="w-4 h-4 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <span className="text-stage-400 text-xs">3 Fotos</span>
+              <span className="text-stage-400 text-xs">{photos.length} Fotos</span>
             </div>
             <div className="flex items-center gap-1.5">
               <svg className="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
               </svg>
-              <span className="text-stage-400 text-xs">7 Itens</span>
+              <span className="text-stage-400 text-xs">{videos.length + photos.length} Itens</span>
             </div>
           </div>
         </ScrollReveal>
@@ -140,16 +119,16 @@ export default function CompactGallery() {
       {/* Modals */}
       {selectedMedia?.type === 'video' && (
         <CompactGalleryVideoModal
-          video={galleryVideos[selectedMedia.index]}
+          video={videos[selectedMedia.index]}
           onClose={() => setSelectedMedia(null)}
         />
       )}
       {selectedMedia?.type === 'photo' && (
         <CompactGalleryPhotoModal
-          photo={galleryPhotos[selectedMedia.index]}
+          photo={photos[selectedMedia.index]}
           onClose={() => setSelectedMedia(null)}
-          onNext={() => setSelectedMedia({ type: 'photo', index: (selectedMedia.index + 1) % galleryPhotos.length })}
-          onPrev={() => setSelectedMedia({ type: 'photo', index: (selectedMedia.index - 1 + galleryPhotos.length) % galleryPhotos.length })}
+          onNext={() => setSelectedMedia({ type: 'photo', index: (selectedMedia.index + 1) % photos.length })}
+          onPrev={() => setSelectedMedia({ type: 'photo', index: (selectedMedia.index - 1 + photos.length) % photos.length })}
         />
       )}
     </section>
@@ -157,12 +136,14 @@ export default function CompactGallery() {
 }
 
 // Card de Vídeo ultra-compacto
-function CompactGalleryVideoCard({ video, onClick, className = '', style }: { video: typeof galleryVideos[0]; onClick: () => void; className?: string; style?: React.CSSProperties }) {
+function CompactGalleryVideoCard({ video, onClick, className = '', style }: { video: VideoItem; onClick: () => void; className?: string; style?: React.CSSProperties }) {
+  const thumbnailUrl = `https://img.youtube.com/vi/${video.youtubeId}/mqdefault.jpg`;
+
   return (
     <article className={`card-stage group relative overflow-hidden cursor-pointer flex-shrink-0 w-[160px] sm:w-[180px] animate-slide-up opacity-0 translate-y-4 ${className}`} onClick={onClick} role="listitem" style={{ animationFillMode: 'forwards', ...style }}>
       <div className="relative aspect-video overflow-hidden">
         <img
-          src={video.thumbnail}
+          src={thumbnailUrl}
           alt=""
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
           loading="lazy"
@@ -186,15 +167,14 @@ function CompactGalleryVideoCard({ video, onClick, className = '', style }: { vi
       </div>
       <div className="p-1.5">
         <h4 className="font-semibold text-stage-50 text-[11px] mb-0.5 line-clamp-1">{video.title}</h4>
-        <p className="text-[9px] text-stage-500">{video.event}</p>
-        <p className="text-[8px] text-stage-600">{video.date}</p>
+        <p className="text-[8px] text-stage-600">YouTube</p>
       </div>
     </article>
   );
 }
 
 // Card de Foto ultra-compacto
-function CompactGalleryPhotoCard({ photo, onClick, className = '', style }: { photo: typeof galleryPhotos[0]; onClick: () => void; className?: string; style?: React.CSSProperties }) {
+function CompactGalleryPhotoCard({ photo, onClick, className = '', style }: { photo: PhotoItem; onClick: () => void; className?: string; style?: React.CSSProperties }) {
   return (
     <article className={`card-stage group relative overflow-hidden cursor-pointer flex-shrink-0 w-[160px] sm:w-[180px] aspect-square animate-slide-up opacity-0 translate-y-4 ${className}`} onClick={onClick} role="listitem" style={{ animationFillMode: 'forwards', ...style }}>
       <img
@@ -206,9 +186,8 @@ function CompactGalleryPhotoCard({ photo, onClick, className = '', style }: { ph
       <div className="absolute inset-0 bg-gradient-to-t from-stage-950/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end p-1.5" aria-hidden="true">
         <div className="w-full">
           <span className="inline-block px-1 py-0.5 rounded-full bg-gold-500 text-stage-950 text-[9px] font-medium mb-0.5">
-            {photo.category}
+            {photo.caption || 'Foto'}
           </span>
-          <p className="text-white font-medium text-[10px] truncate">{photo.event}</p>
         </div>
       </div>
       <div className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
@@ -226,7 +205,7 @@ function CompactGalleryPhotoCard({ photo, onClick, className = '', style }: { ph
 }
 
 // Modal de Vídeo
-function CompactGalleryVideoModal({ video, onClose }: { video: typeof galleryVideos[0]; onClose: () => void }) {
+function CompactGalleryVideoModal({ video, onClose }: { video: VideoItem; onClose: () => void }) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-stage-950/95 backdrop-blur-sm animate-fade-in"
@@ -246,13 +225,12 @@ function CompactGalleryVideoModal({ video, onClose }: { video: typeof galleryVid
           </svg>
         </button>
         <div className="aspect-video rounded-xl overflow-hidden shadow-stage">
-          <video
-            src={video.file}
+          <iframe
+            src={`https://www.youtube.com/embed/${video.youtubeId}?autoplay=1&rel=0`}
             title={`Vídeo: ${video.title}`}
-            autoPlay
-            controls
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
             className="w-full h-full"
-            playsInline
           />
         </div>
       </div>
@@ -261,7 +239,7 @@ function CompactGalleryVideoModal({ video, onClose }: { video: typeof galleryVid
 }
 
 // Modal de Foto
-function CompactGalleryPhotoModal({ photo, onClose, onNext, onPrev }: { photo: typeof galleryPhotos[0]; onClose: () => void; onNext: () => void; onPrev: () => void }) {
+function CompactGalleryPhotoModal({ photo, onClose, onNext, onPrev }: { photo: PhotoItem; onClose: () => void; onNext: () => void; onPrev: () => void }) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-stage-950/98 backdrop-blur-sm animate-fade-in"
@@ -297,8 +275,7 @@ function CompactGalleryPhotoModal({ photo, onClose, onNext, onPrev }: { photo: t
           className="max-w-full max-h-[80vh] object-contain rounded-xl shadow-stage"
         />
         <div className="absolute bottom-[-50px] left-0 right-0 text-center text-white px-4">
-          <p className="font-medium text-base">{photo.event}</p>
-          <p className="text-stage-400 text-xs">{photo.category}</p>
+          <p className="font-medium text-base">{photo.caption || 'Foto'}</p>
         </div>
       </div>
 

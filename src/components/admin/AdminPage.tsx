@@ -1,5 +1,3 @@
-'use client';
-
 import { useState, useEffect } from 'react';
 import { getAdminSession } from './AdminStorage';
 import AdminLogin from './AdminLogin';
@@ -15,9 +13,7 @@ export default function AdminPage() {
     setIsLoading(false);
   }, []);
 
-  const handleLogin = () => {
-    setIsAuthenticated(true);
-  };
+  const handleLogin = () => setIsAuthenticated(true);
 
   if (isLoading) {
     return (
@@ -30,9 +26,7 @@ export default function AdminPage() {
     );
   }
 
-  if (!isAuthenticated) {
-    return <AdminLogin onLogin={handleLogin} />;
-  }
+  if (!isAuthenticated) return <AdminLogin onLogin={handleLogin} />;
 
   return <AdminDashboard />;
 }

@@ -1,27 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { ScrollReveal, StaggeredReveal } from './ui/ScrollReveal';
+import type { EventItem } from '../components/admin/AdminTypes';
 
-const events = [
-  {
-    id: 1,
-    date: '29',
-    month: 'DEZ',
-    year: '2024',
-    day: 'Dom',
-    title: 'Aniversário no Bar do Luiz Mauro',
-    venue: 'Bar do Luiz Mauro',
-    location: 'Nova Fátima - PR',
-    type: 'Show Ao Vivo',
-    genre: 'Sertanejo / Pagode / Samba / MPB',
-    time: '20:00',
-    status: 'Confirmado',
-    statusColor: 'text-green-500 bg-green-500/10 border-green-500/20',
-    ticketsUrl: '#',
-    featured: true,
-  },
-];
+interface EventsProps {
+  events?: EventItem[];
+}
 
 const eventTypes = [
   { value: 'all', label: 'Todos' },
@@ -34,8 +19,67 @@ const eventTypes = [
   { value: 'Evento Privado', label: 'Privados' },
 ];
 
-export default function Events() {
+// Default fallback event
+const DEFAULT_EVENTS: EventItem[] = [
+  {
+    id: 'default-1',
+    title: 'Show de Fim de Ano',
+    date: '2024-12-29',
+    time: '20:00',
+    venue: 'Bar do Luiz Mauro',
+    city: 'Nova Fátima - PR',
+    type: 'Show Ao Vivo',
+    genre: 'Sertanejo / Pagode / Samba / MPB',
+    status: 'Confirmado',
+    statusColor: 'text-green-500 bg-green-500/10 border-green-500/20',
+    featured: true,
+    notes: '',
+  },
+];
+
+function formatEventForDisplay(event: EventItem) {
+  // Validate date format (YYYY-MM-DD)
+  const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+  let day = '??';
+  let month = '???';
+  let year = '????';
+  let dayName = '???';
+
+  if (event.date && dateRegex.test(event.date)) {
+    const date = new Date(event.date + 'T00:00:00');
+    // Check if date is valid
+    if (!isNaN(date.getTime())) {
+      day = date.getDate().toString().padStart(2, '0');
+      month = date.toLocaleDateString('pt-BR', { month: 'short' }).toUpperCase();
+      year = date.getFullYear().toString();
+      dayName = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][date.getDay()];
+    }
+  }
+
+  return {
+    ...event,
+    title: event.title || event.venue,
+    genre: event.genre || 'Show',
+    status: event.status || 'Confirmado',
+    statusColor: event.statusColor || 'text-green-500 bg-green-500/10 border-green-500/20',
+    featured: event.featured || false,
+    day,
+    month,
+    year,
+    dayName,
+    location: event.city,
+    image: event.image,
+  };
+}
+
+export default function Events({ events: propsEvents }: EventsProps) {
   const [filter, setFilter] = useState<'all' | string>('all');
+
+  // Use provided events or fallback to defaults
+  const events = useMemo(() => {
+    const sourceEvents = propsEvents && propsEvents.length > 0 ? propsEvents : DEFAULT_EVENTS;
+    return sourceEvents.map(formatEventForDisplay);
+  }, [propsEvents]);
 
   const filteredEvents = filter === 'all'
     ? events
@@ -159,7 +203,27 @@ export default function Events() {
   );
 }
 
-function FeaturedEventCard({ event, index }: { event: typeof events[0]; index: number }) {
+interface FormattedEvent {
+  id: string;
+  date: string;
+  month: string;
+  year: string;
+  day: string;
+  dayName: string;
+  title?: string;
+  venue: string;
+  location: string;
+  type: string;
+  genre: string;
+  time: string;
+  status: string;
+  statusColor: string;
+  featured: boolean;
+  notes?: string;
+  image?: string;
+}
+
+function FeaturedEventCard({ event, index }: { event: FormattedEvent; index: number }) {
   return (
     <article className="card-stage relative overflow-hidden group h-full flex flex-col" style={{ animationDelay: `${index * 100}ms` }}>
       <div className="absolute top-3 left-3 right-3 flex justify-between">
@@ -176,12 +240,32 @@ function FeaturedEventCard({ event, index }: { event: typeof events[0]; index: n
         )}
       </div>
 
-      <div className="relative h-24 lg:h-32 bg-gradient-to-br from-gold-500/10 via-stage-800 to-crimson-500/10 flex items-center justify-center">
-        <div className="text-center p-3">
-          <span className="font-display text-3xl lg:text-4xl font-bold text-gold-500">{event.date}</span>
-          <span className="block text-[10px] lg:text-xs font-medium text-gold-500 tracking-widest uppercase">{event.month}</span>
-          <span className="block text-[10px] lg:text-xs text-stage-500">{event.year}</span>
-        </div>
+      <div className="relative h-24 lg:h-32 overflow-hidden">
+        {event.image ? (
+          <img
+            src={event.image}
+            alt={event.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          />
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-gold-500/10 via-stage-800 to-crimson-500/10 flex items-center justify-center">
+            <div className="text-center p-3">
+              <span className="font-display text-3xl lg:text-4xl font-bold text-gold-500">{event.date}</span>
+              <span className="block text-[10px] lg:text-xs font-medium text-gold-500 tracking-widest uppercase">{event.month}</span>
+              <span className="block text-[10px] lg:text-xs text-stage-500">{event.year}</span>
+            </div>
+          </div>
+        )}
+        {/* Date overlay on image */}
+        {event.image && (
+          <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent">
+            <div className="text-center">
+              <span className="font-display text-2xl lg:text-3xl font-bold text-white">{event.date}</span>
+              <span className="block text-[10px] lg:text-xs font-medium text-gold-400 tracking-widest uppercase">{event.month}</span>
+              <span className="block text-[10px] lg:text-xs text-stage-300">{event.year}</span>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="flex-1 p-4 lg:p-6 flex flex-col">
@@ -229,9 +313,20 @@ function FeaturedEventCard({ event, index }: { event: typeof events[0]; index: n
   );
 }
 
-function EventCard({ event }: { event: typeof events[0] }) {
+function EventCard({ event }: { event: FormattedEvent }) {
   return (
     <article className="card-stage group hover:border-gold-500/30 transition-all duration-300" role="listitem">
+      {/* Event Image */}
+      {event.image && (
+        <div className="relative h-40 sm:h-48 overflow-hidden">
+          <img
+            src={event.image}
+            alt={event.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          />
+        </div>
+      )}
+
       <div className="flex flex-col sm:flex-row gap-4 p-4 lg:p-6">
         {/* Date Badge */}
         <div className="flex-shrink-0 w-18 h-18 sm:w-20 sm:h-20 lg:w-24 lg:h-24 rounded-xl bg-gradient-to-br from-gold-500/10 to-crimson-500/10 border border-gold-500/20 flex flex-col items-center justify-center relative">
