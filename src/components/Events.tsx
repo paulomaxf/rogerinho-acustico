@@ -72,13 +72,20 @@ function formatEventForDisplay(event: EventItem) {
   };
 }
 
+// Check if event has a valid date (not fallback values)
+function hasValidDate(event: FormattedEvent): boolean {
+  return event.day !== '??' && event.month !== '???' && event.year !== '????';
+}
+
 export default function Events({ events: propsEvents }: EventsProps) {
   const [filter, setFilter] = useState<'all' | string>('all');
 
-  // Use provided events or fallback to defaults
+  // Use provided events or fallback to defaults, filter out invalid dates
   const events = useMemo(() => {
     const sourceEvents = propsEvents && propsEvents.length > 0 ? propsEvents : DEFAULT_EVENTS;
-    return sourceEvents.map(formatEventForDisplay);
+    return sourceEvents
+      .map(formatEventForDisplay)
+      .filter(hasValidDate); // Remove events with invalid/missing dates
   }, [propsEvents]);
 
   const filteredEvents = filter === 'all'
@@ -269,7 +276,7 @@ function FeaturedEventCard({ event, index }: { event: FormattedEvent; index: num
       </div>
 
       <div className="flex-1 p-4 lg:p-6 flex flex-col">
-        <h3 className="font-display text-lg lg:text-xl font-bold text-stage-50 mb-2 line-clamp-1">{event.title}</h3>
+        <h3 className="font-display text-lg lg:text-xl font-bold text-stage-50 mb-2">{event.title}</h3>
 
         <div className="space-y-1.5 mb-3 text-xs lg:text-sm">
           <div className="flex items-center gap-1.5 text-stage-400">
