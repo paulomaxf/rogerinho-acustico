@@ -1489,11 +1489,15 @@ function EventsTab({ data, onChange }: { data: SiteData['events']; onChange: (da
                   type="button"
                   onClick={() => {
                     if (window.confirm(`Excluir evento "${event.title || 'sem título'}" (${event.date})?`)) {
+                      // 1. Remove do estado local (UI imediata)
                       onDelete(index);
+                      // 2. Persiste no Supabase + localStorage via onChange
+                      const newEvents = events.filter((_, i) => i !== index);
+                      onChange({ ...data, events: newEvents });
                     }
                   }}
                   className="btn-danger text-sm px-3 py-1 hover:opacity-80 transition-opacity"
-                  title="Excluir este evento da agenda"
+                  title="Excluir este evento da agenda (salva no banco)"
                 >
                   🗑️ Excluir
                 </button>
