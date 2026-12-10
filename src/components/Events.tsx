@@ -80,12 +80,13 @@ function hasValidDate(event: FormattedEvent): boolean {
 export default function Events({ events: propsEvents }: EventsProps) {
   const [filter, setFilter] = useState<'all' | string>('all');
 
-  // Use provided events or fallback to defaults, filter out invalid dates
+  // Use provided events or fallback to defaults, filter out invalid dates, sort descending by date
   const events = useMemo(() => {
     const sourceEvents = propsEvents && propsEvents.length > 0 ? propsEvents : DEFAULT_EVENTS;
     return sourceEvents
       .map(formatEventForDisplay)
-      .filter(hasValidDate); // Remove events with invalid/missing dates
+      .filter(hasValidDate) // Remove events with invalid/missing dates
+      .sort((a, b) => b.date.localeCompare(a.date)); // DESCENDING: most future date first (leftmost)
   }, [propsEvents]);
 
   const filteredEvents = filter === 'all'
