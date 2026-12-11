@@ -430,9 +430,9 @@ function App() {
             nextEvent={computedNextEvent || undefined}
             backgroundImage={safeSiteData.hero.backgroundImage}
           />
+          <Events events={safeSiteData.events.events} />
           <About about={safeSiteData.about} />
           <Repertoire repertoire={safeSiteData.repertoire} />
-          <Events events={safeSiteData.events.events} />
           <CompactGallery gallery={safeSiteData.gallery} />
         </main>
 
