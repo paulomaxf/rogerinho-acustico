@@ -824,6 +824,10 @@ function HeroTab({ data, onChange }: { data: SiteData['hero']; onChange: (data: 
     <div className="space-y-6 max-w-4xl">
       <section className="card-stage p-6">
         <h2 className="font-display text-xl font-bold text-stage-50 mb-6">Configurações do Hero / Banner Principal</h2>
+        <p className="text-sm text-stage-500 mb-4">
+          O banner do "Próximo Evento" é preenchido automaticamente com base no evento mais próximo da agenda (aba Agenda).
+          Não é necessário preencher manualmente aqui.
+        </p>
         <div className="space-y-4">
           <InputField label="Título Principal" required>
             <TextInput value={data.title} onChange={(v) => onChange({ ...data, title: v })} placeholder="Rogerinho Acústico" />
@@ -884,155 +888,6 @@ function HeroTab({ data, onChange }: { data: SiteData['hero']; onChange: (data: 
         />
         <div className="pt-4 border-t border-stage-700/30 flex justify-end">
           <button onClick={() => onChange({ ...data, stats })} className="btn-secondary">Aplicar Badges</button>
-        </div>
-      </section>
-
-      {/* Next Event Banner Section */}
-      <section className="card-stage p-6">
-        <h2 className="font-display text-xl font-bold text-stage-50 mb-6">Banner do Próximo Evento (Hero)</h2>
-        <div className="space-y-4">
-          <InputField label="Ativar Banner do Próximo Evento">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-              <label className="flex items-center gap-3 cursor-pointer flex-1">
-                <input
-                  type="checkbox"
-                  checked={data.nextEvent?.enabled || false}
-                  onChange={(e) => onChange({
-                    ...data,
-                    nextEvent: {
-                      ...(data.nextEvent || { enabled: false, title: '', date: '', time: '', venue: '', city: '', type: '', ctaText: '', ctaHref: '' }),
-                      enabled: e.target.checked
-                    }
-                  })}
-                  className="w-4 h-4 rounded border-stage-700 text-gold-500 focus:ring-gold-500"
-                />
-                <span className="text-stage-300 font-medium">Exibir banner do próximo evento na capa do site</span>
-              </label>
-              {data.nextEvent?.enabled && (
-                <button
-                  type="button"
-                  onClick={() => onChange({
-                    ...data,
-                    nextEvent: {
-                      enabled: false,
-                      title: '',
-                      date: '',
-                      time: '',
-                      venue: '',
-                      city: '',
-                      type: '',
-                      ctaText: '',
-                      ctaHref: '',
-                    }
-                  })}
-                  className="btn-danger text-sm whitespace-nowrap"
-                  title="Remove o evento do banner principal sem apagar o histórico da agenda"
-                >
-                  🗑️ Limpar Banner
-                </button>
-              )}
-            </div>
-          </InputField>
-
-          {data.nextEvent?.enabled && (
-            <>
-              <InputField label="Título do Evento" required>
-                <TextInput
-                  value={data.nextEvent?.title || ''}
-                  onChange={(v) => onChange({
-                    ...data,
-                    nextEvent: { ...data.nextEvent!, title: v }
-                  })}
-                  placeholder="Show de Fim de Ano"
-                />
-              </InputField>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <InputField label="Data (YYYY-MM-DD)" required>
-                  <TextInput
-                    value={data.nextEvent?.date || ''}
-                    onChange={(v) => onChange({
-                      ...data,
-                      nextEvent: { ...data.nextEvent!, date: v }
-                    })}
-                    placeholder="2024-12-29"
-                    type="date"
-                  />
-                </InputField>
-
-                <InputField label="Horário (HH:MM)" required>
-                  <TextInput
-                    value={data.nextEvent?.time || ''}
-                    onChange={(v) => onChange({
-                      ...data,
-                      nextEvent: { ...data.nextEvent!, time: v }
-                    })}
-                    placeholder="20:00"
-                    type="time"
-                  />
-                </InputField>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <InputField label="Local/Estabelecimento" required>
-                  <TextInput
-                    value={data.nextEvent?.venue || ''}
-                    onChange={(v) => onChange({
-                      ...data,
-                      nextEvent: { ...data.nextEvent!, venue: v }
-                    })}
-                    placeholder="Aguativa Resort"
-                  />
-                </InputField>
-
-                <InputField label="Cidade/Estado" required>
-                  <TextInput
-                    value={data.nextEvent?.city || ''}
-                    onChange={(v) => onChange({
-                      ...data,
-                      nextEvent: { ...data.nextEvent!, city: v }
-                    })}
-                    placeholder="Nova Fátima - PR"
-                  />
-                </InputField>
-              </div>
-
-              <InputField label="Tipo do Evento" required>
-                <TextInput
-                  value={data.nextEvent?.type || ''}
-                  onChange={(v) => onChange({
-                    ...data,
-                    nextEvent: { ...data.nextEvent!, type: v }
-                  })}
-                  placeholder="Show Ao Vivo"
-                />
-              </InputField>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                <InputField label="Texto do Botão CTA" helpText="Opcional">
-                  <TextInput
-                    value={data.nextEvent?.ctaText || ''}
-                    onChange={(v) => onChange({
-                      ...data,
-                      nextEvent: { ...data.nextEvent!, ctaText: v }
-                    })}
-                    placeholder="Reservar Ingresso"
-                  />
-                </InputField>
-
-                <InputField label="Link do Botão CTA" helpText="Opcional - URL completa (ex: WhatsApp, bilheteria)">
-                  <TextInput
-                    value={data.nextEvent?.ctaHref || ''}
-                    onChange={(v) => onChange({
-                      ...data,
-                      nextEvent: { ...data.nextEvent!, ctaHref: v }
-                    })}
-                    placeholder="https://wa.me/554399540669"
-                  />
-                </InputField>
-              </div>
-            </>
-          )}
         </div>
       </section>
     </div>

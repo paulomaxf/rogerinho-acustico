@@ -129,7 +129,7 @@ export default function Hero({ onWhatsAppClick, nextEvent, backgroundImage }: He
             </ScrollReveal>
 
             {/* Next Event Banner - Mobile: 3rd, Desktop: inline with content */}
-            {nextEvent?.enabled && (
+            {nextEvent && (
               <ScrollReveal delay={500} className="mt-8 lg:mt-12">
                 <div className="card-stage relative overflow-hidden border-gold-500/30 shadow-[0_0_40px_-10px_rgba(212,175,55,0.3)] w-full">
                   {/* Top accent line */}

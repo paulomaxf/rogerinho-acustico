@@ -11,7 +11,7 @@ import Footer from './components/Footer';
 import AdminPanel from './components/AdminPanel';
 import ErrorBoundary from './components/ErrorBoundary';
 import { getSiteData, fetchSiteDataFromSupabase } from './components/admin/AdminStorage';
-import type { SiteData } from './components/admin/AdminTypes';
+import type { SiteData, EventItem } from './components/admin/AdminTypes';
 
 // Deep equality comparison (ignores updatedAt)
 function deepEqual(a: unknown, b: unknown, path = ''): boolean {
@@ -36,6 +36,59 @@ function deepEqual(a: unknown, b: unknown, path = ''): boolean {
     );
   }
   return false;
+}
+
+// Find the next upcoming event from the events list
+// Returns the event with the closest future date (or the first future event if multiple on same day)
+interface NextEventData {
+  enabled: boolean;
+  title: string;
+  date: string;
+  time: string;
+  venue: string;
+  city: string;
+  type: string;
+  ctaText?: string;
+  ctaHref?: string;
+}
+
+function findNextUpcomingEvent(events: EventItem[], whatsappPhone: string): NextEventData | null {
+  if (!events || events.length === 0) return null;
+
+  const now = new Date();
+  // Reset time to start of day for date-only comparison
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  // Filter events with valid future dates
+  const futureEvents = events
+    .filter(event => {
+      if (!event.date) return false;
+      const eventDate = new Date(event.date + 'T00:00:00');
+      return !isNaN(eventDate.getTime()) && eventDate >= today;
+    })
+    .sort((a, b) => {
+      // Sort by date ascending (closest first)
+      const dateA = new Date(a.date + 'T00:00:00').getTime();
+      const dateB = new Date(b.date + 'T00:00:00').getTime();
+      if (dateA !== dateB) return dateA - dateB;
+      // If same date, sort by time ascending
+      return (a.time || '00:00').localeCompare(b.time || '00:00');
+    });
+
+  if (futureEvents.length === 0) return null;
+
+  const nextEvent = futureEvents[0];
+  return {
+    enabled: true,
+    title: nextEvent.title || nextEvent.venue,
+    date: nextEvent.date,
+    time: nextEvent.time || '20:00',
+    venue: nextEvent.venue,
+    city: nextEvent.city,
+    type: nextEvent.type || 'Show Ao Vivo',
+    ctaText: 'Solicitar Orçamento',
+    ctaHref: `https://wa.me/${whatsappPhone || '5544999999999'}?text=${encodeURIComponent('Olá! Gostaria de saber mais sobre o show ' + (nextEvent.title || nextEvent.venue) + ' em ' + nextEvent.city)}`,
+  };
 }
 
 // Default SiteData matching the comprehensive AdminTypes structure
@@ -325,6 +378,12 @@ function App() {
     updatedAt: siteData.updatedAt || defaultData.updatedAt,
   };
 
+  // Compute the next upcoming event automatically from the events list
+  const computedNextEvent = findNextUpcomingEvent(
+    safeSiteData.events?.events || [],
+    safeSiteData.whatsapp?.phoneNumber || '5544999999999'
+  );
+
   return (
     <ErrorBoundary
       fallback={
@@ -368,7 +427,7 @@ function App() {
         <main className="relative z-10">
           <Hero
             onWhatsAppClick={() => setIsWhatsAppOpen(true)}
-            nextEvent={safeSiteData.hero.nextEvent}
+            nextEvent={computedNextEvent || undefined}
             backgroundImage={safeSiteData.hero.backgroundImage}
           />
           <About about={safeSiteData.about} />
